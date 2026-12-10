@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Dati\Grafici;
 use App\Dati\SorgenteDati;
+use App\Stazioni\ImmaginiWebcam;
 use App\Stazioni\Indirizzi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -18,6 +19,7 @@ class DatiServiceProvider extends ServiceProvider
             DB::connection('dropediarete'),
             array_map('intval', (array) config('stazioni.giorni_grafici', [])),
         ));
+        $this->app->singleton(ImmaginiWebcam::class, fn () => ImmaginiWebcam::predefinita());
         $this->app->singleton(Indirizzi::class, fn () => Indirizzi::daConfigurazione());
     }
 }

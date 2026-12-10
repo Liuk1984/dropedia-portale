@@ -27,6 +27,18 @@ return [
         241842 => 9,
     ],
 
+    // Pagina mappa.php: live map di MeteoNetwork centrata sulla stazione (come il vecchio portale)
+    'mappa' => [
+        'url' => 'https://livemap.meteonetwork.it',
+        'zoom' => 12,
+        'regione' => 'lmb',
+        // regione della live map diversa dalla Lombardia (dal vecchio mappa.php di ogni stazione)
+        'regioni' => [
+            28 => 'ero',        // Monterenzio
+            157063 => 'lmb129', // Leffe
+        ],
+    ],
+
     'cartelle' => [
         'arcore' => 12537,
         'bellusco' => 241842,

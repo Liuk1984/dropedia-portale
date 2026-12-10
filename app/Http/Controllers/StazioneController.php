@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Dati\Grafici;
 use App\Dati\Periodo;
 use App\Dati\SorgenteDati;
+use App\Models\Legacy\GruppoWebcam;
 use App\Models\Legacy\Stazione;
+use App\Stazioni\ImmaginiWebcam;
 use App\Stazioni\Indirizzi;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
@@ -26,15 +28,18 @@ class StazioneController extends Controller
         'RiepilogoMensileDropedia.php' => 'riepilogoMensile',
         'RiepilogoAnnualeDropedia.php' => 'riepilogoAnnuale',
         'GraficiStazioneDropedia.php' => 'paginaGrafici',
+        'webcams.php' => 'paginaWebcam',
+        'mappa.php' => 'paginaMappa',
     ];
 
     /** Espressione regolare per le rotte: pagina principale (anche index.*) e sottopagine. */
-    public const ESPRESSIONE_PAGINE = 'index\.(php|html?)|RiepilogoMensileDropedia\.php|RiepilogoAnnualeDropedia\.php|GraficiStazioneDropedia\.php';
+    public const ESPRESSIONE_PAGINE = 'index\.(php|html?)|RiepilogoMensileDropedia\.php|RiepilogoAnnualeDropedia\.php|GraficiStazioneDropedia\.php|webcams\.php|mappa\.php';
 
     public function __construct(
         private readonly SorgenteDati $sorgente,
         private readonly Indirizzi $indirizzi,
         private readonly Grafici $grafici,
+        private readonly ImmaginiWebcam $immaginiWebcam,
     ) {}
 
     /** /stazione/{id}/{pagina?} */
@@ -129,6 +134,42 @@ class StazioneController extends Controller
         ]);
     }
 
+    private function paginaWebcam(Stazione $stazione): View
+    {
+        $gruppi = GruppoWebcam::query()
+            ->where('id_stazione', $stazione->Id)
+            ->orderByDesc('is_principale')->orderBy('id')
+            ->with('webcams')
+            ->get()
+            ->map(fn (GruppoWebcam $g) => (object) [
+                'nome' => Stazione::testoPulito($g->nome_menu),
+                'webcams' => $g->webcams->map(fn ($w) => (object) ([
+                    'nome' => Stazione::testoPulito($w->nome),
+                ] + $this->immaginiWebcam->attuale($w))),
+            ]);
+
+        return view('stazioni.webcam', $this->datiComuni($stazione) + [
+            'gruppi' => $gruppi,
+            'urlStazione' => $this->indirizzi->url($stazione),
+        ]);
+    }
+
+    /** Mappa: la live map di MeteoNetwork centrata sulla stazione, come il vecchio mappa.php. */
+    private function paginaMappa(Stazione $stazione): View
+    {
+        /** @var array<int, string> $regioni */
+        $regioni = config('stazioni.mappa.regioni', []);
+        $parametri = http_build_query([
+            're' => $regioni[$stazione->Id] ?? config('stazioni.mappa.regione', 'lmb'),
+            'z' => config('stazioni.mappa.zoom', 12),
+        ]).'&x='.number_format($stazione->Lat, 4, '.', '').';'.number_format($stazione->Lng, 4, '.', '');
+
+        return view('stazioni.mappa', $this->datiComuni($stazione) + [
+            'urlMappa' => rtrim((string) config('stazioni.mappa.url'), '/').'/index.php?'.$parametri,
+            'urlStazione' => $this->indirizzi->url($stazione),
+        ]);
+    }
+
     /**
      * Dati di testata e menu comuni a tutte le pagine della stazione.
      *
@@ -147,6 +188,9 @@ class StazioneController extends Controller
                 'nome' => Stazione::testoPulito($s->VoceMenu) ?: $s->nomeLeggibile(),
                 'url' => $this->indirizzi->url($s),
             ]),
+            'urlWebcam' => GruppoWebcam::query()->where('id_stazione', $stazione->Id)->exists()
+                ? $this->indirizzi->url($stazione, 'webcams.php')
+                : null,
             'riepiloghi' => [
                 'Estremi mensili' => $this->indirizzi->url($stazione, 'RiepilogoMensileDropedia.php'),
                 'Estremi annuali' => $this->indirizzi->url($stazione, 'RiepilogoAnnualeDropedia.php'),

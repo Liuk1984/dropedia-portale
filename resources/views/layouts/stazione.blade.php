@@ -16,6 +16,9 @@
 @endsection
 
 @section('menu')
+    @if ($urlWebcam)
+        <a href="{{ $urlWebcam }}" @class(['attiva' => url()->current() === $urlWebcam])>Webcam</a>
+    @endif
     @if ($altreStazioni->isNotEmpty())
         <details class="tendina">
             <summary>Altre stazioni a {{ $comune }}</summary>

@@ -267,3 +267,29 @@ CREATE TABLE `DatiStazioniDrop` (
   KEY `id_stazione` (`IdStazione`),
   KEY `data_staz` (`IdStazione`,`data`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+
+DROP TABLE IF EXISTS `webcams`;
+CREATE TABLE `webcams` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_stazione` int NOT NULL,
+  `percorso` varchar(250) NOT NULL,
+  `nome` varchar(250) NOT NULL DEFAULT '',
+  `note` text,
+  `placeholder` varchar(50) NOT NULL DEFAULT ' ',
+  `tipo_stazione` int NOT NULL DEFAULT '1',
+  `tipo_webcam` int NOT NULL DEFAULT '1',
+  `percorso_fisso` varchar(250) NOT NULL,
+  `is_principale` tinyint(1) NOT NULL DEFAULT '0',
+  `id_gruppo` int NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+DROP TABLE IF EXISTS `gruppi_webcam`;
+CREATE TABLE `gruppi_webcam` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nome_gruppo` varchar(150) NOT NULL,
+  `nome_menu` varchar(150) NOT NULL,
+  `id_stazione` int NOT NULL,
+  `is_principale` tinyint(1) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;

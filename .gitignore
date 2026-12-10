@@ -28,3 +28,6 @@ Thumbs.db
 
 # File da cancellare (scheletro Laravel e prove di Claude)
 /_to_delete/
+
+# Contenuto caricato via FTP (pagine Davis e webcam): in produzione è la cartella stazioni/ del server, non codice
+/public/stazioni/

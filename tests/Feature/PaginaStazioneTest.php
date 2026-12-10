@@ -145,8 +145,8 @@ it('rimanda i vecchi riepiloghi di StationsData agli indirizzi attuali', functio
         ->assertRedirect(url('stazioni/bellusco/RiepilogoAnnualeDropedia.php'));
 });
 
-it('risponde 404 alle sottopagine non ancora fatte', function () {
-    $this->get('/stazioni/bellusco/mappa.php')->assertNotFound();
+it('risponde 404 alle sottopagine sconosciute', function () {
+    $this->get('/stazioni/bellusco/altro.php')->assertNotFound();
 });
 
 it('mostra la pagina dei grafici con i dati per ECharts', function () {
