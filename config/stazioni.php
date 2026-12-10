@@ -39,6 +39,43 @@ return [
         ],
     ],
 
+    // Menu "Stazioni meteo" di tutte le pagine: cartella di /stazioni/ => nome da mostrare, per zona.
+    // Stesse stazioni della pagina di manutenzione (manutenzione/index.html di Portale 2025), cioè quelle attive
+    // a dicembre 2026; dinamiche e statiche insieme.
+    'menu' => [
+        'Brianza e Monza' => [
+            'MonzaParco' => 'Monza - Parco, viale Mirabellino',
+            'MonzaCentro' => 'Monza - Viale Libertà',
+            'Monza1' => 'Monza - via Sgambati',
+            'Monza2' => 'Monza - via della Robbia',
+            'Monza4' => 'Monza - via Fossati',
+            'MonzaVan' => 'Monza - PC Van mobile',
+            'arcore' => 'Arcore',
+            'bellusco' => 'Bellusco',
+            'besanabrianza_demeteo' => 'Besana Brianza',
+            'cesanomaderno' => 'Cesano Maderno',
+            'giussano' => 'Giussano',
+            'giussano_robbiano_suolo' => 'Giussano - Robbiano',
+            'SeregnoOvest' => 'Seregno Ovest',
+            'seregnocentro' => 'Seregno Centro',
+            'usmatevelate' => 'Usmate Velate',
+        ],
+        'Como e Lecco' => [
+            'cantu-fecchio' => 'Cantù - Fecchio',
+            'erba' => 'Erba',
+            'montorfano' => 'Montorfano',
+            'pianorancio' => 'Piano Rancio (Civenna)',
+        ],
+        'Altre località' => [
+            'madesimo-motta' => 'Alpe Motta - Ski Area Madesimo',
+            'valfurva' => 'Valfurva',
+            'leffe' => 'Leffe',
+            'tenutatrenzanesio' => 'Tenuta Trenzanesio (Rodano)',
+            'capacciopaestum-depuratore' => 'Capaccio Paestum - Depuratore',
+            'monterenzio' => 'Monterenzio',
+        ],
+    ],
+
     'cartelle' => [
         'arcore' => 12537,
         'bellusco' => 241842,

@@ -1,11 +1,17 @@
 @extends('layouts.dropedia')
 
-@section('titolo', 'Stazioni meteorologiche')
+@section('titolo', 'Monitoraggio meteo-climatico')
 
 @section('contenuto')
-    <h1>Stazioni meteorologiche</h1>
+    @if ($pagina)
+        <article class="contenuto-pagina">
+            <h1>{{ $pagina->titolo }}</h1>
+            {{-- Contenuto scritto dal seeder (testi controllati a mano): vedi database/seeders/PagineSeeder.php --}}
+            {!! $pagina->contenuto !!}
+        </article>
+    @endif
 
-    <h2 class="sezione">Ultimi dati</h2>
+    <h2 class="sezione" id="stazioni">Stazioni meteorologiche: ultimi dati</h2>
 
     @if ($righe->isEmpty())
         <p>Nessuna stazione con pagina pubblica.</p>

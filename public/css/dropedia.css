@@ -294,3 +294,32 @@ nav.menu > a { display: block; }
     .webcam-elenco { grid-template-columns: 1fr; }
     .mappa iframe { height: 420px; }
 }
+
+/* ---- Pagine di contenuto e menu globale ------------------------------------------------ */
+
+.contenuto-pagina { padding: 14px 18px 18px; background: #fff; line-height: 1.55; font-size: 14px; }
+
+.contenuto-pagina::after { content: ""; display: block; clear: both; }
+
+.contenuto-pagina h3 { color: var(--blu-testo); }
+
+.contenuto-pagina h4 { margin: 16px 0 6px; color: #333; }
+
+.contenuto-pagina li { margin-bottom: 8px; }
+
+.contenuto-pagina .logo-d { float: left; margin: 4px 18px 10px 0; }
+
+.contenuto-pagina .motto { text-align: right; color: #888; }
+
+nav.menu .tendina-zone { max-height: 70vh; overflow-y: auto; }
+
+nav.menu .tendina-zona {
+    margin: 0;
+    padding: 6px 10px 2px;
+    color: #cfe3f5;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+footer p { margin: 2px 0; }
