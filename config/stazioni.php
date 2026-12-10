@@ -22,6 +22,11 @@ return [
     // di un altro sito che le ha (per esempio il vecchio portale in locale: http://localhost:8080/dropedia).
     'url_vecchio_sito' => env('DROPEDIA_URL_VECCHIO_SITO', ''),
 
+    // Giorni dei grafici diversi dai 2 di base (il vecchio portale ne dava 9 a Bellusco)
+    'giorni_grafici' => [
+        241842 => 9,
+    ],
+
     'cartelle' => [
         'arcore' => 12537,
         'bellusco' => 241842,

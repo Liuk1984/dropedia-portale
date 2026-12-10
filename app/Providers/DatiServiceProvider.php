@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Dati\Grafici;
 use App\Dati\SorgenteDati;
 use App\Stazioni\Indirizzi;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +14,10 @@ class DatiServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SorgenteDati::class, fn () => new SorgenteDati(DB::connection('dropediarete')));
+        $this->app->singleton(Grafici::class, fn () => new Grafici(
+            DB::connection('dropediarete'),
+            array_map('intval', (array) config('stazioni.giorni_grafici', [])),
+        ));
         $this->app->singleton(Indirizzi::class, fn () => Indirizzi::daConfigurazione());
     }
 }

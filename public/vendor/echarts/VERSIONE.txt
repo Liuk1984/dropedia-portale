@@ -1,0 +1,1 @@
+ECharts 5.6.0 (Apache 2.0), da npm: dist/echarts.common.min.js e i18n/langIT.js

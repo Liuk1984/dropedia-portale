@@ -146,5 +146,20 @@ it('rimanda i vecchi riepiloghi di StationsData agli indirizzi attuali', functio
 });
 
 it('risponde 404 alle sottopagine non ancora fatte', function () {
-    $this->get('/stazioni/bellusco/GraficiStazioneDropedia.php')->assertNotFound();
+    $this->get('/stazioni/bellusco/mappa.php')->assertNotFound();
+});
+
+it('mostra la pagina dei grafici con i dati per ECharts', function () {
+    $this->get('/stazioni/bellusco/GraficiStazioneDropedia.php')
+        ->assertOk()
+        ->assertSee('vendor/echarts/echarts.common.min.js', false)
+        ->assertSee('id="grafico-temperatura"', false)
+        ->assertSee('Temperatura [°C]')
+        ->assertSee('"id":"temperatura"', false)
+        ->assertSee('Dati dal 28/11/2026 10:15 al 07/12/2026 10:15');
+
+    $this->get('/stazione/197881/GraficiStazioneDropedia.php')->assertOk()->assertSee('Nessun dato disponibile per questa stazione.');
+
+    $this->get('/StationsData/GraficiStazioneDropedia.php?idStazione=241842')
+        ->assertRedirect(url('stazioni/bellusco/GraficiStazioneDropedia.php'));
 });

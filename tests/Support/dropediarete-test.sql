@@ -236,3 +236,34 @@ CREATE TABLE `dropediacurrentyearriepilogue` (
   `totRain` float NOT NULL DEFAULT '0',
   PRIMARY KEY (`IdDato`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+DROP TABLE IF EXISTS `DatiStazioniDrop`;
+CREATE TABLE `DatiStazioniDrop` (
+  `IdDato` int NOT NULL AUTO_INCREMENT,
+  `IdStazione` int DEFAULT NULL,
+  `data` datetime DEFAULT NULL,
+  `ora` time DEFAULT NULL,
+  `TAttu` varchar(45) DEFAULT NULL,
+  `TMax` varchar(45) DEFAULT NULL,
+  `TMin` varchar(45) DEFAULT NULL,
+  `UR` varchar(45) DEFAULT NULL,
+  `DP` varchar(45) DEFAULT NULL,
+  `WSpeed` varchar(45) DEFAULT NULL,
+  `WDirection` varchar(45) DEFAULT NULL,
+  `WRun` varchar(45) DEFAULT NULL,
+  `WHighSpeed` varchar(45) DEFAULT NULL,
+  `WHighDir` varchar(45) DEFAULT NULL,
+  `WChill` varchar(45) DEFAULT NULL,
+  `HI` varchar(45) DEFAULT NULL,
+  `THWI` varchar(45) DEFAULT NULL,
+  `Press` varchar(45) DEFAULT NULL,
+  `Rain` varchar(45) DEFAULT NULL,
+  `RainRate` varchar(45) DEFAULT NULL,
+  `WindTX` varchar(45) DEFAULT NULL,
+  `IssRecept` varchar(45) DEFAULT NULL,
+  `rad_sol` varchar(45) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`IdDato`),
+  KEY `data` (`data`),
+  KEY `id_stazione` (`IdStazione`),
+  KEY `data_staz` (`IdStazione`,`data`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;

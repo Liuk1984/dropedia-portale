@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Dati\Grafici;
 use App\Dati\Periodo;
 use App\Dati\SorgenteDati;
 use App\Models\Legacy\Stazione;
@@ -24,14 +25,16 @@ class StazioneController extends Controller
     public const SOTTOPAGINE = [
         'RiepilogoMensileDropedia.php' => 'riepilogoMensile',
         'RiepilogoAnnualeDropedia.php' => 'riepilogoAnnuale',
+        'GraficiStazioneDropedia.php' => 'paginaGrafici',
     ];
 
     /** Espressione regolare per le rotte: pagina principale (anche index.*) e sottopagine. */
-    public const ESPRESSIONE_PAGINE = 'index\.(php|html?)|RiepilogoMensileDropedia\.php|RiepilogoAnnualeDropedia\.php';
+    public const ESPRESSIONE_PAGINE = 'index\.(php|html?)|RiepilogoMensileDropedia\.php|RiepilogoAnnualeDropedia\.php|GraficiStazioneDropedia\.php';
 
     public function __construct(
         private readonly SorgenteDati $sorgente,
         private readonly Indirizzi $indirizzi,
+        private readonly Grafici $grafici,
     ) {}
 
     /** /stazione/{id}/{pagina?} */
@@ -114,6 +117,14 @@ class StazioneController extends Controller
             'periodo' => $periodo,
             'descrizionePeriodo' => $periodo->descrizione($oggi),
             'riepilogo' => $this->sorgente->riepilogoPeriodo($stazione->Id, $stazione->IdTipoLink, $periodo, $oggi),
+            'urlStazione' => $this->indirizzi->url($stazione),
+        ]);
+    }
+
+    private function paginaGrafici(Stazione $stazione): View
+    {
+        return view('stazioni.grafici', $this->datiComuni($stazione) + [
+            'serie' => $this->grafici->perStazione($stazione->Id, $stazione->IdTipoLink),
             'urlStazione' => $this->indirizzi->url($stazione),
         ]);
     }

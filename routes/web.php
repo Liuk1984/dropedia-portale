@@ -18,4 +18,4 @@ Route::get('/stazioni/{cartella}/{pagina?}', [StazioneController::class, 'perCar
     ->name('stazione.cartella');
 
 Route::get('/StationsData/{pagina}', [StazioneController::class, 'vecchioUrl'])
-    ->where('pagina', 'StationDropedia\.php|RiepilogoMensileDropedia\.php|RiepilogoAnnualeDropedia\.php');
+    ->where('pagina', 'StationDropedia\.php|RiepilogoMensileDropedia\.php|RiepilogoAnnualeDropedia\.php|GraficiStazioneDropedia\.php');
