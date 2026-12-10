@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Controllo giornaliero dello spazio su disco (config/monitoraggio.php).
+Schedule::command('dropedia:controlla-disco')
+    ->dailyAt((string) config('monitoraggio.ora', '07:00'))
+    ->withoutOverlapping();
