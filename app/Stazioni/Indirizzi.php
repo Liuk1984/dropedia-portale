@@ -48,7 +48,7 @@ final class Indirizzi
         $cartella = $this->cartellaPer($id);
 
         if ($cartella === null) {
-            return route('stazione', ['stazione' => $id]).($pagina === '' ? '' : '/'.$pagina);
+            return route('stazione', array_filter(['stazione' => $id, 'pagina' => $pagina]));
         }
 
         return url('stazioni/'.$cartella.'/'.$pagina);

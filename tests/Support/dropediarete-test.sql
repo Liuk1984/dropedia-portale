@@ -196,3 +196,43 @@ CREATE TABLE `dati_stazioni_qaria` (
   `aqi_nowcast_desc` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+
+DROP TABLE IF EXISTS `dropediacurrentmonthriepilogue`;
+CREATE TABLE `dropediacurrentmonthriepilogue` (
+  `IdDato` int NOT NULL AUTO_INCREMENT,
+  `IdStazione` int NOT NULL,
+  `TMax` varchar(45) NOT NULL,
+  `TMin` varchar(45) NOT NULL,
+  `PMax` varchar(45) NOT NULL,
+  `PMin` varchar(45) NOT NULL,
+  `DPMax` varchar(45) NOT NULL,
+  `DPMIN` varchar(45) NOT NULL,
+  `WRMax` varchar(45) NOT NULL,
+  `WCMin` varchar(45) NOT NULL,
+  `RRMax` varchar(45) NOT NULL,
+  `HIMax` varchar(45) NOT NULL,
+  `URMax` varchar(45) NOT NULL,
+  `URMin` varchar(45) NOT NULL,
+  `totRain` float NOT NULL DEFAULT '0',
+  PRIMARY KEY (`IdDato`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+DROP TABLE IF EXISTS `dropediacurrentyearriepilogue`;
+CREATE TABLE `dropediacurrentyearriepilogue` (
+  `IdDato` int NOT NULL AUTO_INCREMENT,
+  `IdStazione` int NOT NULL,
+  `TMax` varchar(45) NOT NULL,
+  `TMin` varchar(45) NOT NULL,
+  `PMax` varchar(45) NOT NULL,
+  `PMin` varchar(45) NOT NULL,
+  `DPMax` varchar(45) NOT NULL,
+  `DPMIN` varchar(45) NOT NULL,
+  `WRMax` varchar(45) NOT NULL,
+  `WCMin` varchar(45) NOT NULL,
+  `RRMax` varchar(45) NOT NULL,
+  `HIMax` varchar(45) NOT NULL,
+  `URMax` varchar(45) NOT NULL,
+  `URMin` varchar(45) NOT NULL,
+  `totRain` float NOT NULL DEFAULT '0',
+  PRIMARY KEY (`IdDato`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;

@@ -37,6 +37,26 @@ final class SorgenteDati
         };
     }
 
+    /**
+     * Riepilogo del mese o dell'anno in corso, come le vecchie pagine RiepilogoMensile/AnnualeDropedia.php:
+     * per WeatherLink v2 (tipi 5 e 7) si aggrega dati_stazioni_wlink2 sul periodo che contiene $oggi;
+     * per tutti gli altri tipi si leggono le tabelle ricalcolate dal cron UpdateMonthYearObs.php.
+     */
+    public function riepilogoPeriodo(int $idStazione, int $idTipoLink, Periodo $periodo, ?CarbonImmutable $oggi = null): ?Riepilogo
+    {
+        if (TipoSorgente::daIdTipoLink($idTipoLink) !== TipoSorgente::WeatherLinkV2) {
+            return $this->periodoClassica($idStazione, $periodo);
+        }
+        $oggi ??= CarbonImmutable::now();
+
+        return $this->aggregaWeatherLinkV2(
+            $idStazione,
+            $periodo->inizio($oggi)->getTimestamp(),
+            $periodo->fine($oggi)->getTimestamp(),
+            $periodo->colonnaPioggiaWeatherLink(),
+        );
+    }
+
     /** Ultima misura di qualità dell'aria della stazione, se ne ha. */
     public function ultimaQualitaAria(int $idStazione): ?QualitaAria
     {
@@ -261,22 +281,48 @@ final class SorgenteDati
         }
         $giorno = self::daTimestamp($ultimo);
 
-        // Estremi esclusi, come nel vecchio getDayRiepilogueFastApi2
-        $r = $this->db->table('dati_stazioni_wlink2')
+        return $this->aggregaWeatherLinkV2(
+            $idStazione,
+            $giorno->startOfDay()->getTimestamp(),
+            $giorno->setTime(23, 59, 59)->getTimestamp(),
+            'rain_day',
+        );
+    }
+
+    /**
+     * Estremi di dati_stazioni_wlink2 tra due timestamp, estremi esclusi (come i vecchi get*RiepilogueFastApi2).
+     * La pioggia totale è il massimo della colonna cumulata del periodo; se manca, la somma dei massimi
+     * giornalieri di rain_day. Se il massimo dell'intensità a 15 minuti è 0, si usa l'ultima intensità.
+     */
+    private function aggregaWeatherLinkV2(int $idStazione, int $daTs, int $aTs, string $colonnaPioggia): ?Riepilogo
+    {
+        $base = $this->db->table('dati_stazioni_wlink2')
             ->where('id_stazione', $idStazione)
-            ->where('timestamp', '>', $giorno->startOfDay()->getTimestamp())
-            ->where('timestamp', '<', $giorno->setTime(23, 59, 59)->getTimestamp())
-            ->selectRaw('MAX(temp) AS TMax, MIN(temp) AS TMin, MAX(pressure) AS PMax, MIN(pressure) AS PMin,
+            ->where('timestamp', '>', $daTs)
+            ->where('timestamp', '<', $aTs);
+
+        $r = (clone $base)
+            ->selectRaw("COUNT(*) AS righe, MAX(temp) AS TMax, MIN(temp) AS TMin, MAX(pressure) AS PMax, MIN(pressure) AS PMin,
                 MAX(dew_point) AS DPMax, MIN(dew_point) AS DPMin, MAX(ur) AS URMax, MIN(ur) AS URMin,
                 MAX(heat_index) AS HIMax, MAX(rain_rate_hi_15_min) AS RRMax, MAX(rain_rate_last) AS OtherRRMax,
-                MIN(w_chill) AS WCMin, MAX(w_speed_hi_10_min) AS WRMax, MAX(rain_day) AS TotRain,
-                MAX(uv) AS UVMax, MAX(rad_sol) AS RadSolMax')
+                MIN(w_chill) AS WCMin, MAX(w_speed_hi_10_min) AS WRMax, MAX({$colonnaPioggia}) AS TotRain,
+                MAX(uv) AS UVMax, MAX(rad_sol) AS RadSolMax")
             ->first();
+        if ($r === null || (int) $r->righe === 0) {
+            return null;
+        }
 
-        // Se il massimo dell'intensità a 15 minuti è 0 si usa l'ultima intensità (come il vecchio codice)
         $intensita = self::numero($r->RRMax);
         if ((float) $intensita == 0.0) {
             $intensita = self::numero($r->OtherRRMax);
+        }
+
+        $pioggia = self::numero($r->TotRain);
+        if ($pioggia === null) {
+            $giornaliere = (clone $base)
+                ->selectRaw('MAX(rain_day) AS pioggia, DATE(data_inserimento) AS giorno')
+                ->groupByRaw('DATE(data_inserimento)');
+            $pioggia = self::numero($this->db->table($giornaliere, 'g')->sum('pioggia'));
         }
 
         return new Riepilogo(
@@ -292,9 +338,34 @@ final class SorgenteDati
             rafficaMax: self::numero($r->WRMax),
             intensitaPioggiaMax: $intensita,
             heatIndexMax: self::numero($r->HIMax),
-            pioggiaTotale: self::numero($r->TotRain),
+            pioggiaTotale: $pioggia,
             uvMax: self::numero($r->UVMax),
             radiazioneSolareMax: self::numero($r->RadSolMax),
+        );
+    }
+
+    /** Riepilogo del periodo dalle tabelle ricalcolate dal cron (stazioni classiche e WeatherLink v1). */
+    private function periodoClassica(int $idStazione, Periodo $periodo): ?Riepilogo
+    {
+        $r = $this->db->table($periodo->tabellaClassica())->where('IdStazione', $idStazione)->first();
+        if ($r === null) {
+            return null;
+        }
+
+        return new Riepilogo(
+            temperaturaMax: self::numero($r->TMax),
+            temperaturaMin: self::numero($r->TMin),
+            umiditaMax: self::numero($r->URMax),
+            umiditaMin: self::numero($r->URMin),
+            pressioneMax: self::numero($r->PMax),
+            pressioneMin: self::numero($r->PMin),
+            puntoRugiadaMax: self::numero($r->DPMax),
+            puntoRugiadaMin: self::numero($r->DPMIN),
+            windChillMin: self::numero($r->WCMin),
+            rafficaMax: self::numero($r->WRMax),
+            intensitaPioggiaMax: self::numero($r->RRMax),
+            heatIndexMax: self::numero($r->HIMax),
+            pioggiaTotale: self::numero($r->totRain),
         );
     }
 

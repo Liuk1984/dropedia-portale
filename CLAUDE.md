@@ -53,7 +53,9 @@ Layout `resources/views/layouts/dropedia.blade.php` e `public/css/dropedia.css`:
 
 - **M1 chiusa**: scheletro, connessioni, `SorgenteDati`, layout, home. Provata su WAMP con i dati veri.
 - **M2.1 fatta**: pagina della stazione (`StazioneController`, vista `stazioni/pagina.blade.php`) con dati attuali, estremi del giorno, previsioni (iframe `MeteoStazione`), qualità dell'aria, tendina "Altre stazioni a …", logo del comune e foto. Indirizzi: `/stazioni/<cartella>` (anche con `/` finale e `index.php`), `/stazione/<id>` per le stazioni senza cartella, `/StationsData/StationDropedia.php?idStazione=N` → 301. 44 test.
-- **Da fare in M2**: riepiloghi mensile e annuale (M2.2), grafici (M2.3), webcam e mappa (M2.4). I link "Riepilogo dati" della pagina puntano già a `RiepilogoMensileDropedia.php`, `RiepilogoAnnualeDropedia.php`, `GraficiStazioneDropedia.php` e `mappa.php` dentro la cartella della stazione, e per ora danno 404.
+- **M2.2 fatta**: estremi mensili e annuali (`stazioni/riepilogo.blade.php`, `SorgenteDati::riepilogoPeriodo`, enum `Periodo`). WeatherLink v2 (tipi 5 e 7) aggrega `dati_stazioni_wlink2` sul mese o anno in corso; gli altri tipi leggono `dropediacurrentmonthriepilogue` / `dropediacurrentyearriepilogue` (ricalcolate dal vecchio cron `UpdateMonthYearObs.php`). Sottopagine con i vecchi nomi: `/stazioni/<cartella>/RiepilogoMensileDropedia.php` e `RiepilogoAnnualeDropedia.php`, anche sotto `/stazione/<id>/`; redirect 301 da `/StationsData/<Pagina>.php?idStazione=N`. 57 test.
+- **Da fare in M2**: grafici (M2.3), webcam e mappa (M2.4). `GraficiStazioneDropedia.php` e `mappa.php` per ora danno 404.
+- Le sottopagine si aggiungono in `StazioneController::SOTTOPAGINE` e `ESPRESSIONE_PAGINE`; testata e menu comuni stanno in `layouts/stazione.blade.php`.
 
 Scelte rispetto al vecchio portale: numeri con la virgola decimale, trattino al posto di "0,0" quando il dato manca, etichette in italiano ("Intensità" invece di "Rain rate"), radiazione solare letta davvero (il vecchio codice la mostrava sempre a 0 per WeatherLink v2).
 

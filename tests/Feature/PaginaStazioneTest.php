@@ -117,3 +117,34 @@ it('serve com\'è una cartella statica presente in public/stazioni', function ()
         @rmdir(public_path('stazioni'));
     }
 });
+
+it('mostra gli estremi mensili e annuali agli indirizzi del vecchio portale', function () {
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-12-10 12:00:00', 'Europe/Rome'));
+
+    $this->get('/stazioni/bellusco/RiepilogoMensileDropedia.php')
+        ->assertOk()
+        ->assertSee('Dati meteo: estremi mensili (dicembre 2026)')
+        ->assertSee('Temperatura massima:<br>20,6 °C', false)
+        ->assertSee('Stazione meteorologica di Bellusco');
+
+    $this->get('/stazioni/bellusco/RiepilogoAnnualeDropedia.php')
+        ->assertOk()
+        ->assertSee('Dati meteo: estremi annuali (2026)')
+        ->assertSee("Precipitazione dell'anno");
+});
+
+it('mostra i riepiloghi anche al nuovo indirizzo e senza dati', function () {
+    $this->get('/stazione/197881/RiepilogoMensileDropedia.php')
+        ->assertOk()
+        ->assertSee('Nessun dato disponibile per questo periodo.');
+});
+
+it('rimanda i vecchi riepiloghi di StationsData agli indirizzi attuali', function () {
+    $this->get('/StationsData/RiepilogoAnnualeDropedia.php?idStazione=241842')
+        ->assertStatus(301)
+        ->assertRedirect(url('stazioni/bellusco/RiepilogoAnnualeDropedia.php'));
+});
+
+it('risponde 404 alle sottopagine non ancora fatte', function () {
+    $this->get('/stazioni/bellusco/GraficiStazioneDropedia.php')->assertNotFound();
+});

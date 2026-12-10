@@ -3,35 +3,9 @@
     $o = $osservazione;
     $r = $riepilogo;
 @endphp
-@extends('layouts.dropedia')
+@extends('layouts.stazione')
 
 @section('titolo', 'Stazione di '.$stazione->nomeLeggibile())
-
-@section('ente')
-    @if ($comune !== '' || $immagineComune)
-        <div class="ente">
-            <p class="ente-nome">Comune di {{ $comune }}</p>
-            @if ($immagineComune)
-                @if ($urlEnte)<a href="{{ $urlEnte }}" target="_blank" rel="noopener">@endif
-                <img src="{{ $immagineComune }}" alt="{{ $comune }}">
-                @if ($urlEnte)</a>@endif
-            @endif
-        </div>
-    @endif
-@endsection
-
-@section('menu')
-    @if ($altreStazioni->isNotEmpty())
-        <details class="tendina">
-            <summary>Altre stazioni a {{ $comune }}</summary>
-            <div>
-                @foreach ($altreStazioni as $altra)
-                    <a href="{{ $altra->url }}">{{ $altra->nome }}</a>
-                @endforeach
-            </div>
-        </details>
-    @endif
-@endsection
 
 @section('sottomenu')
     <nav class="sottomenu">
@@ -149,10 +123,5 @@
         </div>
     @endif
 
-    <h2 class="sezione" id="riepilogo">Riepilogo dati</h2>
-    <div class="riepiloghi">
-        @foreach ($riepiloghi as $titolo => $url)
-            <a href="{{ $url }}">{{ $titolo }}</a>
-        @endforeach
-    </div>
+    @include('stazioni.parti.riepiloghi')
 @endsection

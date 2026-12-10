@@ -6,14 +6,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
-// Pagina di una stazione: indirizzo nuovo e indirizzi del vecchio portale
-Route::get('/stazione/{stazione}', [StazioneController::class, 'mostra'])
+// Pagine di una stazione: indirizzo nuovo e indirizzi del vecchio portale, con le stesse sottopagine
+Route::get('/stazione/{stazione}/{pagina?}', [StazioneController::class, 'mostra'])
     ->whereNumber('stazione')
+    ->where('pagina', StazioneController::ESPRESSIONE_PAGINE)
     ->name('stazione');
 
 Route::get('/stazioni/{cartella}/{pagina?}', [StazioneController::class, 'perCartella'])
     ->where('cartella', '[A-Za-z0-9_-]+')
-    ->where('pagina', 'index\.(php|html?)')
+    ->where('pagina', StazioneController::ESPRESSIONE_PAGINE)
     ->name('stazione.cartella');
 
-Route::get('/StationsData/StationDropedia.php', [StazioneController::class, 'vecchioUrl']);
+Route::get('/StationsData/{pagina}', [StazioneController::class, 'vecchioUrl'])
+    ->where('pagina', 'StationDropedia\.php|RiepilogoMensileDropedia\.php|RiepilogoAnnualeDropedia\.php');
