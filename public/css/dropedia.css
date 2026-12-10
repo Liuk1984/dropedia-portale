@@ -1,0 +1,120 @@
+/*
+ * Grafica del portale Dropedia, ripresa dalle vecchie pagine delle stazioni
+ * (StationsData/Css/style.css e style_staz.css): sfondo metallico, testata 960x198,
+ * barre blu, contenuto grigio chiaro.
+ */
+:root {
+    --blu-testo: #0d5ca0;
+    --blu-barra-alto: #2f86cf;
+    --blu-barra-basso: #1b5e9e;
+    --blu-menu-alto: #3c9cd2;
+    --blu-menu-basso: #1f6eb6;
+    --blu-sezione-da: #0f2d4d;
+    --blu-sezione-a: #2880c3;
+    --grigio-contenuto: #e3e3e3;
+    --grigio-bordo: #cfcfcf;
+    --testo: #2c2b2b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--testo);
+    background: #d9d9d9 url("../img/bck_metal.jpg") repeat;
+}
+
+a { color: var(--blu-testo); }
+
+.contenitore {
+    width: 960px;
+    max-width: 100%;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--grigio-contenuto);
+    box-shadow: 0 0 12px rgba(0, 0, 0, .35);
+}
+
+.barra-alta {
+    height: 44px;
+    background: linear-gradient(var(--blu-barra-alto), var(--blu-barra-basso));
+    border-bottom: 2px solid #12436f;
+}
+
+.testata {
+    display: block;
+    height: 198px;
+    background: #fff url("../img/header_drop.jpg") no-repeat left top;
+}
+
+.testata span { position: absolute; left: -9999px; }
+
+nav.menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    min-height: 30px;
+    padding-left: 8px;
+    background: linear-gradient(var(--blu-menu-alto), var(--blu-menu-basso));
+}
+
+nav.menu a {
+    display: block;
+    padding: 0 10px;
+    line-height: 30px;
+    color: #fff;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+nav.menu a.attiva,
+nav.menu a:hover { background: var(--grigio-contenuto); color: #000; font-weight: bold; }
+
+main { padding: 18px 14px 30px; }
+
+h1 {
+    margin: 6px 0 14px;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    font-size: 20px;
+    color: #1f78b4;
+}
+
+h2.sezione {
+    margin: 22px 0 12px;
+    padding: 7px 24px;
+    color: #e3e3e3;
+    font-size: 16px;
+    background: linear-gradient(90deg, var(--blu-sezione-da), var(--blu-sezione-a));
+}
+
+table.dati {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 14px;
+}
+
+table.dati th,
+table.dati td { padding: 6px 10px; border-bottom: 1px solid var(--grigio-bordo); text-align: left; }
+
+table.dati th { color: var(--blu-testo); font-size: 13px; }
+
+table.dati td.numero { text-align: right; font-variant-numeric: tabular-nums; }
+
+.nota { color: #666; font-size: 12px; }
+
+.ferma { color: #a33; }
+
+footer {
+    margin: 0 14px;
+    padding: 12px 0 20px;
+    border-top: 1px solid #c4c4c4;
+    color: #555;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .testata { height: 100px; background-size: auto 100px; }
+    table.dati { font-size: 13px; }
+}

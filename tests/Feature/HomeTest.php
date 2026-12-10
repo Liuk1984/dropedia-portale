@@ -1,0 +1,34 @@
+<?php
+
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\DropediareteDiTest;
+
+uses(DropediareteDiTest::class);
+
+beforeEach(fn () => $this->preparaDropediarete());
+
+it('mostra le stazioni con pagina pubblica e i loro ultimi dati', function () {
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-12-07 10:30:00', 'Europe/Rome'));
+    $db = DB::connection('dropediarete');
+    $db->table('comuni')->insert(['id' => 108007, 'nome' => 'Bellusco', 'id_provincia' => 108]);
+    $db->table('StazioniDropedia')->insert([
+        ['Id' => 241842, 'Nome' => 'Bellusco', 'IdTipoLink' => 5, 'IdCitta' => 108007, 'Lat' => 0, 'Lng' => 0, 'Alt' => 0, 'Link' => '', 'HasPage' => 1],
+        ['Id' => 5, 'Nome' => 'Erba', 'IdTipoLink' => 4, 'IdCitta' => 1, 'Lat' => 0, 'Lng' => 0, 'Alt' => 0, 'Link' => '', 'HasPage' => 1],
+        ['Id' => 99, 'Nome' => 'Senza pagina', 'IdTipoLink' => 2, 'IdCitta' => 1, 'Lat' => 0, 'Lng' => 0, 'Alt' => 0, 'Link' => '', 'HasPage' => 0],
+    ]);
+    $db->table('dati_stazioni_wlink2')->insert([
+        'id_stazione' => 241842, 'data_inserimento' => '2026-12-07 10:00:00',
+        'timestamp' => CarbonImmutable::parse('2026-12-07 10:00:00', 'Europe/Rome')->getTimestamp(),
+        'temp' => 4.04, 'ur' => 80, 'rain_day' => 1.2,
+    ]);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Bellusco')
+        ->assertSee('07/12/2026 10:00')
+        ->assertSee('4,0 °C')
+        ->assertSee('Erba')
+        ->assertSee('nessun dato')
+        ->assertDontSee('Senza pagina');
+});
