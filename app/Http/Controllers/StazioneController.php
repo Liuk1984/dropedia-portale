@@ -8,6 +8,7 @@ use App\Stazioni\Indirizzi;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 /** Pagina pubblica di una stazione. */
 class StazioneController extends Controller
@@ -23,13 +24,28 @@ class StazioneController extends Controller
         return $this->pagina($stazione);
     }
 
-    /** /stazioni/{cartella}/ : il vecchio indirizzo, che comuni ed enti linkano. */
-    public function perCartella(string $cartella): View
+    /**
+     * /stazioni/{cartella}/ : il vecchio indirizzo, che comuni ed enti linkano.
+     *
+     * Le cartelle statiche (pagine Davis caricate via FTP) in produzione le serve Apache direttamente.
+     * Se la richiesta arriva comunque qui (per esempio con `php artisan serve`, che non apre index.htm
+     * da solo), si restituisce il file della cartella.
+     */
+    public function perCartella(string $cartella): View|Response
     {
         $id = $this->indirizzi->idPerCartella($cartella);
-        abort_if($id === null, 404);
+        if ($id !== null) {
+            return $this->pagina(Stazione::findOrFail($id));
+        }
 
-        return $this->pagina(Stazione::findOrFail($id));
+        foreach (['index.htm', 'index.html'] as $file) {
+            $percorso = public_path('stazioni/'.$cartella.'/'.$file);
+            if (is_file($percorso)) {
+                return response((string) file_get_contents($percorso), 200, ['Content-Type' => 'text/html']);
+            }
+        }
+
+        abort(404);
     }
 
     /** /StationsData/StationDropedia.php?idStazione=N : rimanda all'indirizzo attuale. */

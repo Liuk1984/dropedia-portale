@@ -103,3 +103,17 @@ it('collega le stazioni dalla home alla loro pagina', function () {
         ->assertSee(url('stazioni/bellusco/'), false)
         ->assertSee('Monza Viale Libertà');
 });
+
+it('serve com\'è una cartella statica presente in public/stazioni', function () {
+    $cartella = public_path('stazioni/_prova_statica');
+    @mkdir($cartella, 0777, true);
+    file_put_contents($cartella.'/index.htm', '<html><title>Pagina Davis</title></html>');
+
+    try {
+        $this->get('/stazioni/_prova_statica/')->assertOk()->assertSee('Pagina Davis', false);
+    } finally {
+        @unlink($cartella.'/index.htm');
+        @rmdir($cartella);
+        @rmdir(public_path('stazioni'));
+    }
+});

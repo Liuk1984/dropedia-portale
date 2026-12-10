@@ -1,10 +1,19 @@
 <?php
 
 /*
- * Pagine pubbliche delle stazioni del vecchio portale: cartella in /stazioni/<cartella>/ => StazioniDropedia.Id.
- * Ricavato l'8 dicembre 2026 da $idStazione in stazioni/<cartella>/index.php della copia di produzione.
- * Le cartelle con pagine statiche caricate via FTP dal software Davis (index.htm, grafici .gif, NOAA*.TXT)
- * non sono qui: il nuovo portale le lascia servire come file statici.
+ * Le cartelle di /stazioni/ del vecchio portale sono di due tipi (verificato l'8-10 dicembre 2026
+ * sulla copia della produzione, vedi Documentazione/03 del progetto Portale 2025):
+ *
+ * - DINAMICHE ('cartelle'): index.php usa il codice di StationsData; index.htm e index.html sono solo un
+ *   redirect JavaScript a index.php. Queste pagine le fa ora il nuovo portale. Al passaggio in produzione
+ *   le cartelle vanno TOLTE dalla webroot: se restano, Apache servirebbe il vecchio index.html.
+ * - STATICHE ('statiche'): index.htm, grafici .gif e NOAA*.TXT generati dal software Davis e caricati via
+ *   FTP, più qualche vecchia pagina .php del 2008-2011 che non usa StationsData. Devono restare file
+ *   statici nella cartella stazioni/ della webroot e continuare a ricevere i caricamenti FTP.
+ *   Il nuovo portale non le genera: se una cartella esiste in public/stazioni/, la serve com'è.
+ *
+ * Anche le cartelle delle webcam (immagini caricate via FTP dalle telecamere) stanno in stazioni/ e
+ * restano statiche. Non sono nella copia locale (troppo pesanti da scaricare).
  */
 
 return [
@@ -38,9 +47,19 @@ return [
         'SeregnoOvest' => 206069,
     ],
 
-    // Pagine statiche caricate via FTP (software Davis WeatherLink): da non sovrascrivere
+    // Pagine statiche caricate via FTP dal software Davis: da non toccare né generare.
+    // Ultimo aggiornamento visto nella copia dell'8 dicembre 2026 tra parentesi.
     'statiche' => [
-        'armeno', 'besanabrianza_demeteo', 'giussano', 'Monza5', 'Monza6', 'monzavilloresi',
-        'seregnocentro', 'valbrona', 'valfurva', 'villasanta',
+        // ancora aggiornate
+        'armeno',                   // 8/12/2026 (il titolo dice Seregno)
+        'giussano',                 // 8/12/2026
+        'seregnocentro',            // 8/12/2026
+        'valfurva',                 // 7/12/2026
+        'besanabrianza_demeteo',    // 27/11/2026
+        'intimiano_centro',         // 15/11/2026
+        'Monza5',                   // 27/2/2026
+        // ferme da anni
+        'Monza3', 'Monza6', 'calco', 'intimiano-centro', 'intimiano-sud', 'intimiano_sud',
+        'leffe-old', 'monzavilloresi', 'seregnocomune', 'test', 'valbrona', 'villasanta',
     ],
 ];

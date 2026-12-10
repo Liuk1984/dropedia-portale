@@ -33,6 +33,14 @@ Le immagini salvate nel DB come `/StationsData/Images/...` e `/StationsData/Uplo
 
 Il nome della stazione va mostrato con `nomeLeggibile()`: nel DB ci sono entità HTML (`Libert&agrave;`) e spazi doppi. Non usare un accessor `nome`: Laravel lo confonderebbe con la colonna `Nome`.
 
+## Cartelle di /stazioni: dinamiche e statiche
+
+Nel vecchio portale `/stazioni/<cartella>/` era di due tipi:
+- **dinamiche**: le 22 della chiave `cartelle` di `config/stazioni.php`, che usavano `StationsData`. Ora le genera questo portale;
+- **statiche**: pagine Davis caricate via FTP (chiave `statiche`) e cartelle delle webcam (non presenti in locale). Restano file: in produzione stanno in `public/stazioni/` e le serve Apache.
+
+Se una richiesta per una cartella statica arriva comunque a Laravel (per esempio con `php artisan serve`), `StazioneController::perCartella` restituisce il suo `index.htm`. Dettagli in `Documentazione/03` del progetto Portale 2025.
+
 ## URL da mantenere
 
 `config/stazioni.php` mappa le cartelle delle vecchie pagine `/stazioni/<cartella>/` sugli Id delle stazioni, ed elenca le cartelle con pagine statiche caricate via FTP dal software Davis (da non toccare). Vanno mantenuti anche `/StationsData/<Pagina>.php?idStazione=N`.
