@@ -7,6 +7,7 @@ use App\Filament\Resources\Stazioni\Pages\ElencoStazioni;
 use App\Filament\Resources\Stazioni\Pages\ModificaStazione;
 use App\Filament\Resources\Stazioni\Schemas\StazioneForm;
 use App\Filament\Resources\Stazioni\Tables\StazioniTable;
+use App\Filament\Support\EtichetteItaliane;
 use App\Models\Anagrafica\Stazione;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -18,6 +19,8 @@ use UnitEnum;
 /** Anagrafica delle stazioni (StazioniDropedia). Permessi in App\Policies\StazionePolicy. */
 class StazioneResource extends Resource
 {
+    use EtichetteItaliane;
+
     protected static ?string $model = Stazione::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSignal;

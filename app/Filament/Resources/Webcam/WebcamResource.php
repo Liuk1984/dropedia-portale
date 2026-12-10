@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Webcam;
 use App\Filament\Resources\Webcam\Pages\CreaWebcam;
 use App\Filament\Resources\Webcam\Pages\ElencoWebcam;
 use App\Filament\Resources\Webcam\Pages\ModificaWebcam;
+use App\Filament\Support\EtichetteItaliane;
 use App\Filament\Support\SceltaStazione;
 use App\Models\Anagrafica\GruppoWebcam;
 use App\Models\Anagrafica\Webcam;
@@ -31,6 +32,8 @@ use UnitEnum;
 /** Webcam (tabella webcams). Le immagini arrivano via FTP in stazioni/; qui si dice solo dove trovarle. */
 class WebcamResource extends Resource
 {
+    use EtichetteItaliane;
+
     protected static ?string $model = Webcam::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedVideoCamera;

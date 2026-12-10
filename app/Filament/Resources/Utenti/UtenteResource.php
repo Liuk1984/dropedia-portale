@@ -7,6 +7,7 @@ use App\Filament\Resources\Utenti\Pages\ElencoUtenti;
 use App\Filament\Resources\Utenti\Pages\ModificaUtente;
 use App\Filament\Resources\Utenti\Schemas\UtenteForm;
 use App\Filament\Resources\Utenti\Tables\UtentiTable;
+use App\Filament\Support\EtichetteItaliane;
 use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -18,6 +19,8 @@ use UnitEnum;
 /** Utenti del pannello: solo gli amministratori (App\Policies\UserPolicy). */
 class UtenteResource extends Resource
 {
+    use EtichetteItaliane;
+
     protected static ?string $model = User::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;

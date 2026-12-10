@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\GruppiWebcam;
 
 use App\Filament\Resources\GruppiWebcam\Pages\GestisciGruppi;
+use App\Filament\Support\EtichetteItaliane;
 use App\Filament\Support\SceltaStazione;
 use App\Models\Anagrafica\GruppoWebcam;
 use BackedEnum;
@@ -21,6 +22,8 @@ use UnitEnum;
 /** Gruppi di webcam (tabella gruppi_webcam): un gruppo con webcam non si può cancellare. */
 class GruppoWebcamResource extends Resource
 {
+    use EtichetteItaliane;
+
     protected static ?string $model = GruppoWebcam::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleGroup;

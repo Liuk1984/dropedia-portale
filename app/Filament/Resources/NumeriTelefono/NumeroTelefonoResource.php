@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\NumeriTelefono;
 
 use App\Filament\Resources\NumeriTelefono\Pages\GestisciNumeri;
+use App\Filament\Support\EtichetteItaliane;
 use App\Filament\Support\SceltaStazione;
 use App\Models\Anagrafica\NumeroTelefono;
 use BackedEnum;
@@ -23,6 +24,8 @@ use UnitEnum;
  */
 class NumeroTelefonoResource extends Resource
 {
+    use EtichetteItaliane;
+
     protected static ?string $model = NumeroTelefono::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDevicePhoneMobile;
