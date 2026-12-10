@@ -51,6 +51,8 @@ Layout `resources/views/layouts/dropedia.blade.php` e `public/css/dropedia.css`:
 
 ## Stato (10 dicembre 2026)
 
+**Decisione (10 dicembre 2026):** il pannello scrive **direttamente in `StazioniDropedia`** di dropediarete, con una connessione e un utente MySQL dedicati che possono modificare solo le tabelle dell'anagrafica. Le pagine pubbliche restano sulla connessione in sola lettura. Lo stato "dismessa" è la colonna nuova `Dismessa` (in fondo alla tabella, predefinita 0), da aggiungere a mano con `database/legacy/modifiche/2026-12-10-stazioni-dismessa.sql` su ogni DB; il DB di test la ha già. Pannello con **Filament 5** (supporta Laravel 13).
+
 Prossima fase: **M4, amministrazione** (Filament): prima l'**anagrafica delle stazioni** (con lo stato "dismessa" per togliere da home e menu le stazioni ferme da anni, lasciando raggiungibili le loro pagine), poi numeri di telefono, webcam, utenti, pagine con un editor, export Excel, stazioni ferme. Poi M5 (allarmi e cron) e M6 (produzione).
 
 - **M1 chiusa**: scheletro, connessioni, `SorgenteDati`, layout, home. Provata su WAMP con i dati veri.

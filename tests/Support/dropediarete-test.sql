@@ -23,6 +23,7 @@ CREATE TABLE `StazioniDropedia` (
   `VoceMenu` varchar(150) NOT NULL DEFAULT '',
   `HasUv` tinyint(1) NOT NULL DEFAULT '0',
   `HasRadSol` tinyint(1) NOT NULL DEFAULT '0',
+  `Dismessa` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`Id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 
