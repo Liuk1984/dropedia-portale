@@ -31,7 +31,7 @@ trait DropediareteDiTest
         foreach (['StazioniDropedia', 'DropediaLastRedData', 'riepilogogiornalierodropedia',
             'dati_stazioni_wlink1', 'dati_stazioni_wlink2', 'dati_stazioni_qaria', 'comuni',
             'dropediacurrentmonthriepilogue', 'dropediacurrentyearriepilogue', 'DatiStazioniDrop',
-            'webcams', 'gruppi_webcam'] as $tabella) {
+            'webcams', 'gruppi_webcam', 'numeri_telefono'] as $tabella) {
             $conn->table($tabella)->truncate();
         }
     }

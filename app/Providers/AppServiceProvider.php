@@ -2,8 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Anagrafica\GruppoWebcam;
+use App\Models\Anagrafica\NumeroTelefono;
 use App\Models\Anagrafica\Stazione;
+use App\Models\Anagrafica\Webcam;
 use App\Models\User;
+use App\Policies\AnagraficaPolicy;
 use App\Policies\StazionePolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Auth\Events\Login;
@@ -22,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Stazione::class, StazionePolicy::class);
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(NumeroTelefono::class, AnagraficaPolicy::class);
+        Gate::policy(Webcam::class, AnagraficaPolicy::class);
+        Gate::policy(GruppoWebcam::class, AnagraficaPolicy::class);
 
         // Ultimo accesso degli utenti del pannello, per vedere account inutilizzati da togliere.
         Event::listen(Login::class, function (Login $evento): void {

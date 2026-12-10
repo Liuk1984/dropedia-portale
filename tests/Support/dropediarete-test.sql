@@ -294,3 +294,12 @@ CREATE TABLE `gruppi_webcam` (
   `is_principale` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+DROP TABLE IF EXISTS `numeri_telefono`;
+CREATE TABLE `numeri_telefono` (
+  `id_numero` int NOT NULL AUTO_INCREMENT,
+  `numero` varchar(15) NOT NULL DEFAULT ' ',
+  `persona` varchar(250) NOT NULL DEFAULT ' ',
+  `idStazione` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id_numero`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
