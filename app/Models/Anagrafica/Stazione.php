@@ -46,14 +46,19 @@ class Stazione extends Model
 
     public $timestamps = false;
 
-    /** Tipi di collegamento (IdTipoLink) e come il portale legge i loro dati. */
+    /**
+     * Tipi di collegamento (IdTipoLink) presenti nel DB e come il portale legge i loro dati.
+     * 4 e -2 non hanno un lettore né nel vecchio codice né nel nuovo: le loro stazioni non mostrano dati.
+     */
     public const TIPI_COLLEGAMENTO = [
         1 => '1 - File XML',
         2 => '2 - File TXT',
         3 => '3 - File TXT',
+        4 => '4 - Nessun dato letto dal portale',
         5 => '5 - WeatherLink v2',
         6 => '6 - WeatherLink v1 (non più attivo)',
         7 => '7 - WeatherLink v2',
+        -2 => '-2 - Nessun dato letto dal portale',
     ];
 
     protected $fillable = [

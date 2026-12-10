@@ -89,6 +89,20 @@ it('salva le modifiche in StazioniDropedia', function () {
     expect(Stazione::query()->findOrFail(241842)->monitored)->toBeTrue();
 });
 
+it('modifica anche le stazioni con un tipo di collegamento senza lettore', function () {
+    $this->actingAs(utente(Ruolo::Tecnico));
+    DB::connection('dropediarete')->table('StazioniDropedia')->insert(
+        ['Id' => 40, 'Nome' => 'Cantu Fecchio', 'IdTipoLink' => 4, 'IdCitta' => 108005, 'Lat' => 0, 'Lng' => 0, 'Alt' => 0, 'Link' => ''],
+    );
+
+    Livewire::test(ModificaStazione::class, ['record' => 40])
+        ->fillForm(['Nome' => 'Cantù Fecchio'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Stazione::query()->findOrFail(40)->IdTipoLink)->toBe(4);
+});
+
 it('crea una stazione nuova', function () {
     $this->actingAs(utente(Ruolo::Amministratore));
 

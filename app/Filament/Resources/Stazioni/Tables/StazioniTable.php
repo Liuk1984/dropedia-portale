@@ -41,11 +41,13 @@ class StazioniTable
                     ->label('Ultimo dato')
                     ->state(fn (Stazione $record): string => self::ultimoDato($record) ?? 'nessun dato')
                     ->color(fn (Stazione $record): string => self::ferma($record) ? 'danger' : 'success'),
-                IconColumn::make('HasPage')->label('Pagina')->boolean(),
-                IconColumn::make('monitored')->label('Allarmi')->boolean(),
-                IconColumn::make('Dismessa')->boolean()
-                    ->trueIcon('heroicon-o-archive-box')->trueColor('gray')
-                    ->falseIcon('heroicon-o-check-circle')->falseColor('success'),
+                IconColumn::make('HasPage')->label('Pagina')->boolean()->falseColor('gray'),
+                IconColumn::make('monitored')->label('Allarmi')->boolean()->falseColor('gray'),
+                TextColumn::make('Dismessa')
+                    ->label('Stato')
+                    ->badge()
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'Dismessa' : 'In servizio')
+                    ->color(fn (bool $state): string => $state ? 'gray' : 'success'),
             ])
             ->filters([
                 TernaryFilter::make('Dismessa')
