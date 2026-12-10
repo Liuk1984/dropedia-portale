@@ -37,6 +37,31 @@ final class SorgenteDati
         };
     }
 
+    /** Ultima misura di qualità dell'aria della stazione, se ne ha. */
+    public function ultimaQualitaAria(int $idStazione): ?QualitaAria
+    {
+        $r = $this->db->table('dati_stazioni_qaria')
+            ->where('id_stazione', $idStazione)
+            ->orderByDesc('timestamp')
+            ->first();
+        if ($r === null) {
+            return null;
+        }
+
+        return new QualitaAria(
+            dataOra: (int) $r->timestamp > 0 ? self::daTimestamp($r->timestamp) : null,
+            pm1: self::numero($r->pm_1),
+            pm25: self::numero($r->pm_2p5),
+            pm10: self::numero($r->pm_10),
+            aqi: self::numero($r->aqi_val),
+            aqiDescrizione: self::testo($r->aqi_desc),
+            aqiUnOra: self::numero($r->aqi_1_hour_val),
+            aqiUnOraDescrizione: self::testo($r->aqi_1_hour_desc),
+            aqiNowcast: self::numero($r->aqi_nowcast_val),
+            aqiNowcastDescrizione: self::testo($r->aqi_nowcast_desc),
+        );
+    }
+
     /** Converte i gradi in punto cardinale con le soglie del vecchio codice; lascia com'è un testo non numerico. */
     public static function puntoCardinale(mixed $gradi): ?string
     {

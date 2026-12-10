@@ -8,6 +8,11 @@
  */
 
 return [
+    // Le immagini salvate nel DB come /StationsData/Images/... e /StationsData/Uploads/... sono copiate
+    // in public/StationsData (solo file immagine). Vuoto = si servono da qui; in alternativa l'indirizzo
+    // di un altro sito che le ha (per esempio il vecchio portale in locale: http://localhost:8080/dropedia).
+    'url_vecchio_sito' => env('DROPEDIA_URL_VECCHIO_SITO', ''),
+
     'cartelle' => [
         'arcore' => 12537,
         'bellusco' => 241842,

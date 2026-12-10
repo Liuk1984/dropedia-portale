@@ -25,6 +25,14 @@ php artisan serve                     # http://127.0.0.1:8000
 
 `App\Dati\SorgenteDati` legge ultima osservazione e riepilogo del giorno. La tabella dipende da `StazioniDropedia.IdTipoLink` (`App\Dati\TipoSorgente`): 5 e 7 → `dati_stazioni_wlink2`, 6 → `dati_stazioni_wlink1` (fermo al 2022), gli altri → `DropediaLastRedData` + `riepilogogiornalierodropedia`. Riproduce i calcoli del vecchio `StazioneDropedia`, con una correzione voluta: per WeatherLink v2 gli estremi del giorno sono della sola stazione (il vecchio codice non filtrava per stazione).
 
+## Indirizzi e immagini
+
+`App\Stazioni\Indirizzi` calcola l'URL di una stazione: la cartella del vecchio portale se c'è (`config/stazioni.php`), altrimenti `/stazione/<id>`. Laravel toglie la `/` finale (anche il `.htaccess` di `public/` rimanda lì), i vecchi link con la `/` funzionano lo stesso.
+
+Le immagini salvate nel DB come `/StationsData/Images/...` e `/StationsData/Uploads/...` sono copiate in `public/StationsData/` (solo file immagine, presi dalla copia della produzione l'8 dicembre 2026). `Stazione::urlImmagine()` le risolve; `DROPEDIA_URL_VECCHIO_SITO` permette di prenderle da un altro sito.
+
+Il nome della stazione va mostrato con `nomeLeggibile()`: nel DB ci sono entità HTML (`Libert&agrave;`) e spazi doppi. Non usare un accessor `nome`: Laravel lo confonderebbe con la colonna `Nome`.
+
 ## URL da mantenere
 
 `config/stazioni.php` mappa le cartelle delle vecchie pagine `/stazioni/<cartella>/` sugli Id delle stazioni, ed elenca le cartelle con pagine statiche caricate via FTP dal software Davis (da non toccare). Vanno mantenuti anche `/StationsData/<Pagina>.php?idStazione=N`.
@@ -35,9 +43,11 @@ Layout `resources/views/layouts/dropedia.blade.php` e `public/css/dropedia.css`:
 
 ## Stato (10 dicembre 2026)
 
-M1 (fondamenta) quasi chiusa: 35 test Pest passano su MariaDB nel cloud di Claude; Larastan livello 6 e Pint puliti.
-Da fare per chiudere M1: `php artisan migrate`, `php artisan test` e `php artisan serve` su WAMP (li lancia l'utente), controllo della home con i dati veri.
-Poi M2: pagine delle stazioni (ultimi dati, grafici, riepiloghi mensile e annuale, webcam, mappa) con le rotte compatibili con i vecchi URL.
+- **M1 chiusa**: scheletro, connessioni, `SorgenteDati`, layout, home. Provata su WAMP con i dati veri.
+- **M2.1 fatta**: pagina della stazione (`StazioneController`, vista `stazioni/pagina.blade.php`) con dati attuali, estremi del giorno, previsioni (iframe `MeteoStazione`), qualità dell'aria, tendina "Altre stazioni a …", logo del comune e foto. Indirizzi: `/stazioni/<cartella>` (anche con `/` finale e `index.php`), `/stazione/<id>` per le stazioni senza cartella, `/StationsData/StationDropedia.php?idStazione=N` → 301. 44 test.
+- **Da fare in M2**: riepiloghi mensile e annuale (M2.2), grafici (M2.3), webcam e mappa (M2.4). I link "Riepilogo dati" della pagina puntano già a `RiepilogoMensileDropedia.php`, `RiepilogoAnnualeDropedia.php`, `GraficiStazioneDropedia.php` e `mappa.php` dentro la cartella della stazione, e per ora danno 404.
+
+Scelte rispetto al vecchio portale: numeri con la virgola decimale, trattino al posto di "0,0" quando il dato manca, etichette in italiano ("Intensità" invece di "Rain rate"), radiazione solare letta davvero (il vecchio codice la mostrava sempre a 0 per WeatherLink v2).
 
 ## Come lavora Claude qui
 

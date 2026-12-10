@@ -24,7 +24,7 @@
             <tbody>
             @foreach ($righe as $r)
                 <tr>
-                    <td>{{ $r->stazione->Nome }}</td>
+                    <td><a href="{{ $r->url }}">{{ $r->stazione->nomeLeggibile() }}</a></td>
                     <td>{{ $r->stazione->comune?->nome }}</td>
                     <td @class(['ferma' => $r->ferma])>
                         {{ $r->osservazione?->dataOra?->format('d/m/Y H:i') ?? 'nessun dato' }}

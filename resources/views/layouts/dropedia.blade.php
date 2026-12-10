@@ -10,11 +10,15 @@
 <body>
 <div class="contenitore">
     <div class="barra-alta"></div>
-    <a class="testata" href="{{ url('/') }}"><span>Dropedia</span></a>
+    <div class="testata-riga">
+        <a class="testata" href="{{ url('/') }}"><span>Dropedia</span></a>
+        @yield('ente')
+    </div>
     <nav class="menu">
         <a href="{{ url('/') }}" @class(['attiva' => request()->is('/')])>Monitoraggio meteo-climatico</a>
         @yield('menu')
     </nav>
+    @yield('sottomenu')
     <main>
         @yield('contenuto')
     </main>

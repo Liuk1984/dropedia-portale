@@ -170,3 +170,29 @@ CREATE TABLE `comuni` (
   PRIMARY KEY (`id`),
   KEY `id_provincia` (`id_provincia`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+
+DROP TABLE IF EXISTS `dati_stazioni_qaria`;
+CREATE TABLE `dati_stazioni_qaria` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_stazione` int NOT NULL DEFAULT '-1',
+  `timestamp` bigint NOT NULL DEFAULT '-1',
+  `data_inserimento` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `pm_1` float DEFAULT NULL,
+  `pm_10` float DEFAULT NULL,
+  `pm_10_1_hour` float DEFAULT NULL,
+  `pm_10_3_hour` float DEFAULT NULL,
+  `pm_10_24_hour` float DEFAULT NULL,
+  `pm_10_nowcast` float DEFAULT NULL,
+  `pm_2p5` float DEFAULT NULL,
+  `pm_2p5_1_hour` float DEFAULT NULL,
+  `pm_2p5_nowcast` float DEFAULT NULL,
+  `pm_2p5_24_hour` float DEFAULT NULL,
+  `pm_2p5_3_hour` float DEFAULT NULL,
+  `aqi_val` float DEFAULT NULL,
+  `aqi_1_hour_val` float DEFAULT NULL,
+  `aqi_nowcast_val` float DEFAULT NULL,
+  `aqi_desc` varchar(50) DEFAULT NULL,
+  `aqi_1_hour_desc` varchar(50) DEFAULT NULL,
+  `aqi_nowcast_desc` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
