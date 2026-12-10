@@ -32,3 +32,14 @@ it('mostra le stazioni con pagina pubblica e i loro ultimi dati', function () {
         ->assertSee('nessun dato')
         ->assertDontSee('Senza pagina');
 });
+
+it('non mostra le stazioni dismesse', function () {
+    $db = DB::connection('dropediarete');
+    $db->table('StazioniDropedia')->insert([
+        ['Id' => 1, 'Nome' => 'In servizio', 'IdTipoLink' => 2, 'IdCitta' => 1, 'Lat' => 0, 'Lng' => 0, 'Alt' => 0, 'Link' => '', 'HasPage' => 1, 'Dismessa' => 0],
+        ['Id' => 2, 'Nome' => 'Vecchia dismessa', 'IdTipoLink' => 2, 'IdCitta' => 1, 'Lat' => 0, 'Lng' => 0, 'Alt' => 0, 'Link' => '', 'HasPage' => 1, 'Dismessa' => 1],
+    ]);
+
+    $this->get('/')->assertOk()->assertSee('In servizio')->assertDontSee('Vecchia dismessa');
+    $this->get('/stazione/2')->assertOk()->assertSee('Vecchia dismessa');
+});

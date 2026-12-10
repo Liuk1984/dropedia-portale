@@ -4,12 +4,16 @@ namespace App\View;
 
 use App\Models\Pagina;
 use App\Stazioni\Indirizzi;
+use App\Stazioni\StazioniDismesse;
 use Illuminate\View\View;
 
 /** Dati del menu comune a tutte le pagine: stazioni per zona e pagine di contenuto. */
 final class MenuComposer
 {
-    public function __construct(private readonly Indirizzi $indirizzi) {}
+    public function __construct(
+        private readonly Indirizzi $indirizzi,
+        private readonly StazioniDismesse $dismesse,
+    ) {}
 
     public function compose(View $view): void
     {
@@ -20,6 +24,9 @@ final class MenuComposer
         foreach ($zone as $zona => $stazioni) {
             foreach ($stazioni as $cartella => $nome) {
                 $id = $this->indirizzi->idPerCartella($cartella);
+                if ($id !== null && $this->dismesse->contiene($id)) {
+                    continue;
+                }
                 $menuStazioni[$zona][] = (object) [
                     'nome' => $nome,
                     // dinamiche: pagina del portale; statiche: la cartella con le pagine Davis

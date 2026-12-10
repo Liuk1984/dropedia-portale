@@ -84,6 +84,25 @@ return [
             'engine' => null,
         ],
 
+        // Stessa base dati di 'dropediarete', ma per le SCRITTURE del pannello sull'anagrafica delle stazioni.
+        // In produzione: un utente MySQL dedicato con SELECT/INSERT/UPDATE solo su StazioniDropedia (e in
+        // seguito sulle altre tabelle dell'anagrafica). Se non è configurato si usano le credenziali di lettura.
+        'dropediarete_anagrafica' => [
+            'driver' => 'mysql',
+            'host' => env('DB_ANAGRAFICA_HOST', env('DB_DROPEDIARETE_HOST', '127.0.0.1')),
+            'port' => env('DB_ANAGRAFICA_PORT', env('DB_DROPEDIARETE_PORT', '3306')),
+            'database' => env('DB_ANAGRAFICA_DATABASE', env('DB_DROPEDIARETE_DATABASE', 'dropediarete')),
+            'username' => env('DB_ANAGRAFICA_USERNAME', env('DB_DROPEDIARETE_USERNAME', 'root')),
+            'password' => env('DB_ANAGRAFICA_PASSWORD', env('DB_DROPEDIARETE_PASSWORD', '')),
+            'unix_socket' => env('DB_ANAGRAFICA_SOCKET', env('DB_DROPEDIARETE_SOCKET', '')),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => false,
+            'engine' => null,
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),

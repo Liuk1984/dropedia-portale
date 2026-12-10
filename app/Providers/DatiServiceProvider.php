@@ -6,6 +6,7 @@ use App\Dati\Grafici;
 use App\Dati\SorgenteDati;
 use App\Stazioni\ImmaginiWebcam;
 use App\Stazioni\Indirizzi;
+use App\Stazioni\StazioniDismesse;
 use App\View\MenuComposer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
@@ -23,6 +24,7 @@ class DatiServiceProvider extends ServiceProvider
         ));
         $this->app->singleton(ImmaginiWebcam::class, fn () => ImmaginiWebcam::predefinita());
         $this->app->singleton(Indirizzi::class, fn () => Indirizzi::daConfigurazione());
+        $this->app->scoped(StazioniDismesse::class, fn () => new StazioniDismesse(DB::connection('dropediarete')));
     }
 
     public function boot(): void
