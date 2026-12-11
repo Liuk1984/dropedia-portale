@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Dati\Esportazione;
 use App\Dati\Grafici;
 use App\Dati\SorgenteDati;
 use App\Stazioni\ImmaginiWebcam;
@@ -22,6 +23,7 @@ class DatiServiceProvider extends ServiceProvider
             DB::connection('dropediarete'),
             array_map('intval', (array) config('stazioni.giorni_grafici', [])),
         ));
+        $this->app->singleton(Esportazione::class, fn () => new Esportazione(DB::connection('dropediarete')));
         $this->app->singleton(ImmaginiWebcam::class, fn () => ImmaginiWebcam::predefinita());
         $this->app->singleton(Indirizzi::class, fn () => Indirizzi::daConfigurazione());
         $this->app->scoped(StazioniDismesse::class, fn () => new StazioniDismesse(DB::connection('dropediarete')));
