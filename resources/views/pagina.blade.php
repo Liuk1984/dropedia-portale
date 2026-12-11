@@ -5,7 +5,7 @@
 @section('contenuto')
     <article class="contenuto-pagina">
         <h1>{{ $pagina->titolo }}</h1>
-        {{-- Contenuto scritto dal seeder (testi controllati a mano): vedi database/seeders/PagineSeeder.php --}}
+        {{-- Contenuto già ripulito al salvataggio da App\Contenuti\PulisciHtml (modello Pagina) --}}
         {!! $pagina->contenuto !!}
     </article>
 @endsection

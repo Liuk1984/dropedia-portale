@@ -22,7 +22,7 @@ it('mostra in home la presentazione recuperata dal WordPress e la tabella delle 
     $this->get('/')
         ->assertOk()
         ->assertSee('Dropedia: la tua soluzione per il monitoraggio meteo-ambientale')
-        ->assertSee("Cos'è Dropedia", false)
+        ->assertSee("Cos'è Dropedia")
         ->assertSee('/wp-content/uploads/2011/10/drop_d_blu.png', false)
         ->assertSee('Stazioni meteorologiche: ultimi dati')
         ->assertDontSee('test123', false);       // link nascosto inserito dagli intrusi, tolto
@@ -32,7 +32,7 @@ it('mostra le pagine di contenuto ai vecchi indirizzi .htm', function () {
     $this->get('/i-nostri-servizi.htm')->assertOk()
         ->assertSee('Perché scegliere i servizi di Dropedia')
         ->assertSee('Se sei un Comune');
-    $this->get('/chi-siamo.htm')->assertOk()->assertSee('info@dropedia.it');
+    $this->get('/chi-siamo.htm')->assertOk()->assertSee('info&#64;dropedia.it', false);
 });
 
 it('rimanda le vecchie pagine WordPress vuote o superate', function (string $da, string $a) {

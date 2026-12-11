@@ -45,6 +45,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->navigationGroups([
                 NavigationGroup::make('Rete'),
+                NavigationGroup::make('Sito'),
                 NavigationGroup::make('Amministrazione'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
