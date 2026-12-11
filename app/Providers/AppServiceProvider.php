@@ -8,6 +8,7 @@ use App\Models\Anagrafica\Stazione;
 use App\Models\Anagrafica\Webcam;
 use App\Models\Pagina;
 use App\Models\User;
+use App\Models\VoceMenu;
 use App\Policies\AnagraficaPolicy;
 use App\Policies\PaginaPolicy;
 use App\Policies\StazionePolicy;
@@ -32,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Webcam::class, AnagraficaPolicy::class);
         Gate::policy(GruppoWebcam::class, AnagraficaPolicy::class);
         Gate::policy(Pagina::class, PaginaPolicy::class);
+        Gate::policy(VoceMenu::class, AnagraficaPolicy::class);
 
         // Ultimo accesso degli utenti del pannello, per vedere account inutilizzati da togliere.
         Event::listen(Login::class, function (Login $evento): void {
