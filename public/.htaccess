@@ -18,6 +18,11 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Dropedia: le 22 cartelle dinamiche di stazioni/ (config/stazioni.php, 'cartelle') le serve Laravel anche se
+    # sul server esiste ancora la vecchia cartella (collegamento public/stazioni durante il parallelo, doc 10).
+    # Aggiornare l'elenco se cambia config('stazioni.cartelle').
+    RewriteRule ^stazioni/(arcore|bellusco|campodolcino-motta|madesimo-motta|cantu-fecchio|capacciopaestum-depuratore|cesanomaderno|erba|giussano_robbiano_suolo|leffe|monterenzio|montorfano|pianorancio|tenutatrenzanesio|usmatevelate|Monza1|Monza2|Monza4|MonzaCentro|MonzaParco|MonzaVan|SeregnoOvest)(/.*)?$ index.php [L]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
