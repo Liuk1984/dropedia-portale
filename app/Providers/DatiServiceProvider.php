@@ -9,6 +9,7 @@ use App\Allarmi\Sms\SmsTools;
 use App\Dati\Esportazione;
 use App\Dati\Grafici;
 use App\Dati\SorgenteDati;
+use App\Monitoraggio\StazioniFerme;
 use App\Stazioni\ImmaginiWebcam;
 use App\Stazioni\Indirizzi;
 use App\Stazioni\StazioniDismesse;
@@ -36,6 +37,7 @@ class DatiServiceProvider extends ServiceProvider
             (bool) config('allarmi.invio_reale'),
             (string) config('allarmi.sms.prefisso', '+39'),
         ));
+        $this->app->bind(StazioniFerme::class, fn ($app) => new StazioniFerme($app->make(SorgenteDati::class), (int) config('monitoraggio.ore_stazione_ferma', 3)));
         $this->app->singleton(Esportazione::class, fn () => new Esportazione(DB::connection('dropediarete')));
         $this->app->singleton(ImmaginiWebcam::class, fn () => ImmaginiWebcam::predefinita());
         $this->app->singleton(Indirizzi::class, fn () => Indirizzi::daConfigurazione());

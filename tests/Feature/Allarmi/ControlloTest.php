@@ -114,3 +114,16 @@ it('crea la regola di Seregno dal vecchio script', function () {
     $r = RegolaAllarme::query()->firstOrFail();
     expect($r->indirizziEmail())->toBe(['a@example.com', 'b@example.com'])->and($r->conferma_entro_minuti)->toBe(60);
 });
+
+it('prepara la regola di Monza Parco spenta dal vecchio AllerteMonzaParco.php', function () {
+    $vecchio = tempnam(sys_get_temp_dir(), 'mp').'.php';
+    file_put_contents($vecchio, "<?php\n\$i=1;\n\$sql=\"SELECT * FROM StazioniDropedia WHERE Id=196157 ORDER BY Nome\";\nif(\$raffica>30)\n{\n"
+        ."  \$mailer->addAddress(\"parco@example.com\");\n  //\$mailer->addAddress(\"vecchio@example.com\");\n  \$mailer->addAddress(\"comune@example.com\");\n}\n");
+
+    $this->artisan('dropedia:importa-allarme', ['file' => $vecchio, '--nome' => 'Vento Monza Parco', '--disattivata' => true])
+        ->expectsOutputToContain('DISATTIVATA: stazione 196157, raffica oltre 30 km/h, 2 destinatari email')
+        ->assertExitCode(0);
+
+    $r = RegolaAllarme::query()->where('nome', 'Vento Monza Parco')->firstOrFail();
+    expect($r->attiva)->toBeFalse()->and($r->indirizziEmail())->toBe(['parco@example.com', 'comune@example.com']);
+});

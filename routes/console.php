@@ -11,3 +11,6 @@ Schedule::command('dropedia:controlla-disco')
 Schedule::command('dropedia:controlla-allarmi')
     ->cron('*/'.max(1, (int) config('allarmi.ogni_minuti', 3)).' * * * *')
     ->withoutOverlapping(10);
+
+// Stazioni che smettono di trasmettere o ripartono (config/monitoraggio.php): avviso solo ai cambiamenti.
+Schedule::command('dropedia:controlla-stazioni-ferme')->hourlyAt(10)->withoutOverlapping(30);

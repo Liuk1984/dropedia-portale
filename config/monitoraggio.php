@@ -19,6 +19,10 @@ return [
     // Destinatari degli avvisi, separati da virgola. Vuoto: l'avviso va solo nel log.
     'destinatari' => array_values(array_filter(array_map('trim', explode(',', (string) env('DROPEDIA_EMAIL_AVVISI', ''))))),
 
+    // Stazioni ferme (comando dropedia:controlla-stazioni-ferme, ogni ora): dopo quante ore senza dati una
+    // stazione in servizio è "ferma". L'avviso va ai destinatari qui sopra, solo quando lo stato cambia.
+    'ore_stazione_ferma' => (int) env('DROPEDIA_ORE_STAZIONE_FERMA', 3),
+
     // Ora del controllo giornaliero (fuso di APP_TIMEZONE).
     'ora' => env('DROPEDIA_DISCHI_ORA', '07:00'),
 ];
