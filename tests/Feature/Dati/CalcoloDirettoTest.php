@@ -78,3 +78,17 @@ it('confronta il calcolo diretto con le tabelle dei vecchi cron', function () {
         ->expectsOutputToContain('Stazioni classiche confrontate: 1; con differenze: 1.')
         ->assertExitCode(0);
 });
+
+it('scarta i valori impossibili e i codici di dato mancante', function () {
+    $misura = fn (string $ora, array $v) => DB::connection('dropediarete')->table('DatiStazioniDrop')->insert(
+        ['IdStazione' => 50, 'data' => '2026-12-05 00:00:00', 'ora' => $ora, 'rad_sol' => '0'] + $v);
+    $misura('10:00:00', ['TAttu' => '4.0', 'UR' => '80', 'Press' => '1012.0', 'RainRate' => '1.0']);
+    $misura('10:15:00', ['TAttu' => '-90', 'UR' => '-90', 'Press' => '6.7', 'RainRate' => '886.2']);
+    $misura('10:30:00', ['TAttu' => '1745.7', 'UR' => '75', 'Press' => '1013.5', 'RainRate' => '0']);
+
+    $mese = $this->sorgente->riepilogoPeriodo(50, 2, Periodo::Mese, CarbonImmutable::parse('2026-12-10'));
+
+    expect($mese->temperaturaMax)->toBe(4.0)->and($mese->temperaturaMin)->toBe(4.0)
+        ->and($mese->umiditaMin)->toBe(75.0)->and($mese->pressioneMin)->toBe(1012.0)
+        ->and($mese->intensitaPioggiaMax)->toBe(1.0);
+});

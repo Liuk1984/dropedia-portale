@@ -18,6 +18,23 @@ use Illuminate\Database\ConnectionInterface;
 final class SorgenteDati
 {
     /**
+     * Limiti dei valori plausibili nei riepiloghi delle stazioni classiche (colonne di DatiStazioniDrop).
+     * Nel DB ci sono letture come -90 (dato mancante), 1745 °C o 6,7 hPa che il vecchio portale contava.
+     * La pressione parte da 500 hPa perché alcune stazioni la registrano non ridotta al livello del mare.
+     */
+    private const LIMITI_PLAUSIBILI = [
+        'TAttu' => [-50, 60],
+        'UR' => [1, 100],
+        'Press' => [500, 1100],
+        'DP' => [-60, 40],
+        'WHighSpeed' => [0, 250],
+        'WChill' => [-70, 60],
+        'HI' => [-50, 75],
+        'RainRate' => [0, 300],
+        'Rain' => [0, 500],
+    ];
+
+    /**
      * @param  bool  $calcoloDiretto  stazioni classiche: true = ultimo dato e riepiloghi calcolati da DatiStazioniDrop
      *                                (M5, nessun cron); false = tabelle ricalcolate dai vecchi cron UpdateLastObservations.php
      *                                e UpdateMonthYearObs.php (config('stazioni.calcolo_diretto'))
@@ -371,14 +388,21 @@ final class SorgenteDati
      * Riepilogo di un periodo calcolato da DatiStazioniDrop, con le stesse regole di StazioneDropedia::getDayRiepilogue,
      * getMonthRiepilogue e getYearRiepilogue del vecchio portale. Pioggia (solo per mese e anno, $idTipoLink non null):
      * XML (1) e tipo 4 sommano il massimo di ogni giorno (il dato è cumulato), TXT (2 e 3) sommano tutte le misure.
-     * Differenza voluta: i campi vuoti non contano come zero (il vecchio CAST('' AS DECIMAL) dava 0).
+     * Differenze volute: i campi vuoti non contano come zero (il vecchio CAST('' AS DECIMAL) dava 0) e i valori
+     * fuori da LIMITI_PLAUSIBILI non contano.
      */
     private function aggregaClassica(int $idStazione, ?int $idTipoLink, CarbonImmutable $da, CarbonImmutable $a): ?Riepilogo
     {
         $periodo = fn () => $this->db->table('DatiStazioniDrop')
             ->where('IdStazione', $idStazione)
             ->whereBetween('data', [$da->format('Y-m-d H:i:s'), $a->format('Y-m-d H:i:s')]);
-        $d = fn (string $colonna, int $decimali = 1): string => "CAST(NULLIF(TRIM({$colonna}), '') AS DECIMAL(7,{$decimali}))";
+        // Valori fuori da questi limiti sono errori del sensore o codici di "dato mancante" (per esempio -90): non contano
+        $d = function (string $colonna, int $decimali = 1): string {
+            $v = "CAST(NULLIF(TRIM({$colonna}), '') AS DECIMAL(7,{$decimali}))";
+            [$min, $max] = self::LIMITI_PLAUSIBILI[$colonna] ?? [-100000, 100000];
+
+            return "(CASE WHEN {$v} BETWEEN {$min} AND {$max} THEN {$v} END)";
+        };
 
         $r = $periodo()->selectRaw('COUNT(*) AS righe, '
             .'MAX('.$d('TAttu').') AS TMax, MIN('.$d('TAttu').') AS TMin, MAX('.$d('Press').') AS PMax, MIN('.$d('Press').') AS PMin, '
