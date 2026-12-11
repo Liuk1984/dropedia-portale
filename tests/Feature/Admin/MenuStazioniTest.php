@@ -64,3 +64,9 @@ it('non fa modificare il menu a redattori e consultazione', function (Ruolo $ruo
 
     expect($utente->can('viewAny', VoceMenu::class))->toBeTrue()->and($utente->can('create', VoceMenu::class))->toBeFalse();
 })->with([Ruolo::Redattore, Ruolo::Consultazione]);
+
+it('mostra le zone nell\'ordine del sito', function () {
+    $this->actingAs(User::factory()->ruolo(Ruolo::Tecnico)->create());
+
+    Livewire::test(GestisciVociMenu::class)->assertSeeInOrder(['Brianza e Monza', 'Como e Lecco', 'Altre località']);
+});

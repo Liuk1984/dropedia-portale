@@ -64,7 +64,7 @@ class PaginaResource extends Resource
             Section::make('Pubblicazione')->columnSpan(1)->schema([
                 TextInput::make('slug')
                     ->label('Indirizzo')
-                    ->prefix(url('/').'/')
+                    ->prefix('/')
                     ->suffix('.htm')
                     ->required()
                     ->maxLength(100)

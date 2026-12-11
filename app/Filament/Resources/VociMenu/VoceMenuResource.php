@@ -67,7 +67,10 @@ class VoceMenuResource extends Resource
         return $table
             ->defaultSort('ordine')
             ->reorderable('ordine')
-            ->defaultGroup(Group::make('zona')->label('Zona')->collapsible())
+            ->defaultGroup(Group::make('zona')->label('Zona')->collapsible()
+                // Zone nell'ordine del sito: secondo la loro prima voce, non in ordine alfabetico
+                ->orderQueryUsing(fn ($query, string $direction) => $query->orderByRaw(
+                    '(select min(v2.ordine) from voci_menu as v2 where v2.zona = voci_menu.zona) '.($direction === 'desc' ? 'desc' : 'asc'))))
             ->paginated(false)
             ->columns([
                 TextColumn::make('etichetta')->label('Testo nel menu')->searchable(),

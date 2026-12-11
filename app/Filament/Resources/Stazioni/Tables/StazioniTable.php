@@ -8,6 +8,7 @@ use App\Dati\SorgenteDati;
 use App\Models\Anagrafica\Stazione;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
@@ -65,52 +66,54 @@ class StazioniTable
                 TernaryFilter::make('HasPage')->label('Pagina pubblica'),
             ])
             ->recordActions([
-                Action::make('esporta')
-                    ->label('Esporta')
-                    ->icon('heroicon-o-arrow-down-tray')
-                    ->color('gray')
-                    ->modalHeading(fn (Stazione $record): string => 'Esporta i dati di '.$record->nomeLeggibile())
-                    ->modalSubmitActionLabel('Scarica il file Excel')
-                    ->schema([
-                        Radio::make('tipo')->label('Cosa esportare')->required()->default(FileExcel::MISURE)->options([
-                            FileExcel::MISURE => 'Tutte le misure (una riga ogni rilevazione)',
-                            FileExcel::GIORNI => 'Riepilogo giornaliero (minimi, massimi, pioggia)',
-                        ]),
-                        DatePicker::make('da')->label('Dal')->required()->native(false)->displayFormat('d/m/Y')
-                            ->default(fn () => now()->subDays(7)->toDateString())->maxDate(now()),
-                        DatePicker::make('a')->label('Al')->required()->native(false)->displayFormat('d/m/Y')
-                            ->default(fn () => now()->toDateString())->maxDate(now())->afterOrEqual('da')
-                            ->rule(fn (Get $get) => function (string $attributo, mixed $valore, \Closure $errore) use ($get): void {
-                                $da = $get('da');
-                                if ($da && CarbonImmutable::parse($da)->diffInDays(CarbonImmutable::parse($valore)) >= Esportazione::GIORNI_MASSIMI) {
-                                    $errore('Si può esportare al massimo un anno alla volta.');
-                                }
-                            }),
-                    ])
-                    ->action(function (Stazione $record, array $data) {
-                        $da = CarbonImmutable::parse($data['da']);
-                        $a = CarbonImmutable::parse($data['a']);
-                        $file = app(FileExcel::class)->crea($record->nomeLeggibile(), $record->Id, $record->IdTipoLink, $da, $a, $data['tipo']);
-
-                        return response()->download($file, FileExcel::nomeFile($record->nomeLeggibile(), $da, $a, $data['tipo']))
-                            ->deleteFileAfterSend();
-                    }),
-                ViewAction::make()->hidden(fn (Stazione $record): bool => auth()->user()?->can('update', $record) ?? false),
                 EditAction::make(),
-                Action::make('dismetti')
-                    ->label(fn (Stazione $record): string => $record->Dismessa ? 'Rimetti in servizio' : 'Dismetti')
-                    ->icon(fn (Stazione $record): string => $record->Dismessa ? 'heroicon-o-arrow-uturn-left' : 'heroicon-o-archive-box')
-                    ->color('gray')
-                    ->requiresConfirmation()
-                    ->modalDescription(fn (Stazione $record): string => $record->Dismessa
-                        ? 'La stazione tornerà nella home e nel menu.'
-                        : 'La stazione uscirà dalla home e dal menu. La sua pagina resta raggiungibile.')
-                    ->authorize(fn (Stazione $record): bool => auth()->user()?->can('update', $record) ?? false)
-                    ->action(function (Stazione $record): void {
-                        $record->update(['Dismessa' => ! $record->Dismessa]);
-                        Notification::make()->success()
-                            ->title($record->Dismessa ? 'Stazione dismessa' : 'Stazione rimessa in servizio')->send();
-                    }),
+                ActionGroup::make([
+                    Action::make('esporta')
+                        ->label('Esporta')
+                        ->icon('heroicon-o-arrow-down-tray')
+                        ->color('gray')
+                        ->modalHeading(fn (Stazione $record): string => 'Esporta i dati di '.$record->nomeLeggibile())
+                        ->modalSubmitActionLabel('Scarica il file Excel')
+                        ->schema([
+                            Radio::make('tipo')->label('Cosa esportare')->required()->default(FileExcel::MISURE)->options([
+                                FileExcel::MISURE => 'Tutte le misure (una riga ogni rilevazione)',
+                                FileExcel::GIORNI => 'Riepilogo giornaliero (minimi, massimi, pioggia)',
+                            ]),
+                            DatePicker::make('da')->label('Dal')->required()->native(false)->displayFormat('d/m/Y')
+                                ->default(fn () => now()->subDays(7)->toDateString())->maxDate(now()),
+                            DatePicker::make('a')->label('Al')->required()->native(false)->displayFormat('d/m/Y')
+                                ->default(fn () => now()->toDateString())->maxDate(now())->afterOrEqual('da')
+                                ->rule(fn (Get $get) => function (string $attributo, mixed $valore, \Closure $errore) use ($get): void {
+                                    $da = $get('da');
+                                    if ($da && CarbonImmutable::parse($da)->diffInDays(CarbonImmutable::parse($valore)) >= Esportazione::GIORNI_MASSIMI) {
+                                        $errore('Si può esportare al massimo un anno alla volta.');
+                                    }
+                                }),
+                        ])
+                        ->action(function (Stazione $record, array $data) {
+                            $da = CarbonImmutable::parse($data['da']);
+                            $a = CarbonImmutable::parse($data['a']);
+                            $file = app(FileExcel::class)->crea($record->nomeLeggibile(), $record->Id, $record->IdTipoLink, $da, $a, $data['tipo']);
+
+                            return response()->download($file, FileExcel::nomeFile($record->nomeLeggibile(), $da, $a, $data['tipo']))
+                                ->deleteFileAfterSend();
+                        }),
+                    ViewAction::make()->hidden(fn (Stazione $record): bool => auth()->user()?->can('update', $record) ?? false),
+                    Action::make('dismetti')
+                        ->label(fn (Stazione $record): string => $record->Dismessa ? 'Rimetti in servizio' : 'Dismetti')
+                        ->icon(fn (Stazione $record): string => $record->Dismessa ? 'heroicon-o-arrow-uturn-left' : 'heroicon-o-archive-box')
+                        ->color('gray')
+                        ->requiresConfirmation()
+                        ->modalDescription(fn (Stazione $record): string => $record->Dismessa
+                            ? 'La stazione tornerà nella home e nel menu.'
+                            : 'La stazione uscirà dalla home e dal menu. La sua pagina resta raggiungibile.')
+                        ->authorize(fn (Stazione $record): bool => auth()->user()?->can('update', $record) ?? false)
+                        ->action(function (Stazione $record): void {
+                            $record->update(['Dismessa' => ! $record->Dismessa]);
+                            Notification::make()->success()
+                                ->title($record->Dismessa ? 'Stazione dismessa' : 'Stazione rimessa in servizio')->send();
+                        }),
+                ])->label('Altro')->icon('heroicon-m-ellipsis-vertical')->color('gray'),
             ]);
     }
 
