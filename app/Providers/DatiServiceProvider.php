@@ -18,7 +18,7 @@ class DatiServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(SorgenteDati::class, fn () => new SorgenteDati(DB::connection('dropediarete')));
+        $this->app->singleton(SorgenteDati::class, fn () => new SorgenteDati(DB::connection('dropediarete'), (bool) config('stazioni.calcolo_diretto', true)));
         $this->app->singleton(Grafici::class, fn () => new Grafici(
             DB::connection('dropediarete'),
             array_map('intval', (array) config('stazioni.giorni_grafici', [])),

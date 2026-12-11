@@ -22,6 +22,12 @@ return [
     // di un altro sito che le ha (per esempio il vecchio portale in locale: http://localhost:8080/dropedia).
     'url_vecchio_sito' => env('DROPEDIA_URL_VECCHIO_SITO', ''),
 
+    // Stazioni classiche (file XML/TXT): ultimo dato e riepiloghi di giorno, mese e anno calcolati al momento da
+    // DatiStazioniDrop (true, M5) invece che dalle tabelle DropediaLastRedData, riepilogogiornalierodropedia e
+    // dropediacurrent*riepilogue ricalcolate dai vecchi cron UpdateLastObservations.php e UpdateMonthYearObs.php.
+    // Con true quei cron non servono più al nuovo portale. Confronto: php artisan dropedia:confronta-riepiloghi
+    'calcolo_diretto' => (bool) env('DROPEDIA_CALCOLO_DIRETTO', true),
+
     // Giorni dei grafici diversi dai 2 di base (il vecchio portale ne dava 9 a Bellusco)
     'giorni_grafici' => [
         241842 => 9,

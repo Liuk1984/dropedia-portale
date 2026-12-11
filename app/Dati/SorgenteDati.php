@@ -17,7 +17,15 @@ use Illuminate\Database\ConnectionInterface;
  */
 final class SorgenteDati
 {
-    public function __construct(private readonly ConnectionInterface $db) {}
+    /**
+     * @param  bool  $calcoloDiretto  stazioni classiche: true = ultimo dato e riepiloghi calcolati da DatiStazioniDrop
+     *                                (M5, nessun cron); false = tabelle ricalcolate dai vecchi cron UpdateLastObservations.php
+     *                                e UpdateMonthYearObs.php (config('stazioni.calcolo_diretto'))
+     */
+    public function __construct(
+        private readonly ConnectionInterface $db,
+        private readonly bool $calcoloDiretto = true,
+    ) {}
 
     public function ultimaOsservazione(int $idStazione, int $idTipoLink): ?Osservazione
     {
@@ -44,10 +52,14 @@ final class SorgenteDati
      */
     public function riepilogoPeriodo(int $idStazione, int $idTipoLink, Periodo $periodo, ?CarbonImmutable $oggi = null): ?Riepilogo
     {
-        if (TipoSorgente::daIdTipoLink($idTipoLink) !== TipoSorgente::WeatherLinkV2) {
+        $oggi ??= CarbonImmutable::now();
+        $tipo = TipoSorgente::daIdTipoLink($idTipoLink);
+        if ($tipo === TipoSorgente::Classica && $this->calcoloDiretto) {
+            return $this->aggregaClassica($idStazione, $idTipoLink, $periodo->inizio($oggi), $periodo->fine($oggi));
+        }
+        if ($tipo !== TipoSorgente::WeatherLinkV2) {
             return $this->periodoClassica($idStazione, $periodo);
         }
-        $oggi ??= CarbonImmutable::now();
 
         return $this->aggregaWeatherLinkV2(
             $idStazione,
@@ -110,8 +122,8 @@ final class SorgenteDati
 
     private function ultimaClassica(int $idStazione): ?Osservazione
     {
-        $r = $this->db->table('DropediaLastRedData')
-            ->where('idStazione', $idStazione)
+        $r = $this->db->table($this->calcoloDiretto ? 'DatiStazioniDrop' : 'DropediaLastRedData')
+            ->where('IdStazione', $idStazione)
             ->orderByDesc('data')->orderByDesc('ora')
             ->first();
         if ($r === null) {
@@ -130,7 +142,7 @@ final class SorgenteDati
             dataOra: $dataOra,
             temperatura: self::numero($r->TAttu),
             temperaturaMax: self::numero($r->TMax),
-            temperaturaMin: self::numero($r->Tmin),
+            temperaturaMin: self::numero($r->TMin ?? $r->Tmin ?? null), // TMin in DatiStazioniDrop, Tmin in DropediaLastRedData
             umidita: self::numero($r->UR),
             puntoRugiada: self::numero($r->DP),
             ventoVelocita: self::numero($r->WSpeed),
@@ -148,6 +160,17 @@ final class SorgenteDati
 
     private function riepilogoClassica(int $idStazione): ?Riepilogo
     {
+        if ($this->calcoloDiretto) {
+            // Giorno dell'ultima misura ricevuta, come UpdateLastObservations.php
+            $ultimo = $this->db->table('DatiStazioniDrop')->where('IdStazione', $idStazione)->max('data');
+            if ($ultimo === null) {
+                return null;
+            }
+            $giorno = CarbonImmutable::parse(substr((string) $ultimo, 0, 10));
+
+            return $this->aggregaClassica($idStazione, null, $giorno->startOfDay(), $giorno->setTime(23, 59, 59));
+        }
+
         $r = $this->db->table('riepilogogiornalierodropedia')->where('IdStazione', $idStazione)->first();
         if ($r === null) {
             return null;
@@ -341,6 +364,53 @@ final class SorgenteDati
             pioggiaTotale: $pioggia,
             uvMax: self::numero($r->UVMax),
             radiazioneSolareMax: self::numero($r->RadSolMax),
+        );
+    }
+
+    /**
+     * Riepilogo di un periodo calcolato da DatiStazioniDrop, con le stesse regole di StazioneDropedia::getDayRiepilogue,
+     * getMonthRiepilogue e getYearRiepilogue del vecchio portale. Pioggia (solo per mese e anno, $idTipoLink non null):
+     * XML (1) e tipo 4 sommano il massimo di ogni giorno (il dato è cumulato), TXT (2 e 3) sommano tutte le misure.
+     * Differenza voluta: i campi vuoti non contano come zero (il vecchio CAST('' AS DECIMAL) dava 0).
+     */
+    private function aggregaClassica(int $idStazione, ?int $idTipoLink, CarbonImmutable $da, CarbonImmutable $a): ?Riepilogo
+    {
+        $periodo = fn () => $this->db->table('DatiStazioniDrop')
+            ->where('IdStazione', $idStazione)
+            ->whereBetween('data', [$da->format('Y-m-d H:i:s'), $a->format('Y-m-d H:i:s')]);
+        $d = fn (string $colonna, int $decimali = 1): string => "CAST(NULLIF(TRIM({$colonna}), '') AS DECIMAL(7,{$decimali}))";
+
+        $r = $periodo()->selectRaw('COUNT(*) AS righe, '
+            .'MAX('.$d('TAttu').') AS TMax, MIN('.$d('TAttu').') AS TMin, MAX('.$d('Press').') AS PMax, MIN('.$d('Press').') AS PMin, '
+            .'MAX('.$d('DP').') AS DPMax, MIN('.$d('DP').') AS DPMin, MAX('.$d('WHighSpeed').') AS WRMax, MIN('.$d('WChill').') AS WCMin, '
+            .'MAX('.$d('RainRate').') AS RRMax, MAX('.$d('HI').') AS HIMax, MAX('.$d('UR').') AS URMax, MIN('.$d('UR').') AS URMin')
+            ->first();
+        if ($r === null || (int) $r->righe === 0) {
+            return null;
+        }
+
+        $pioggia = null;
+        if (in_array($idTipoLink, [1, 4], true)) {
+            $giornaliere = $periodo()->selectRaw('MAX('.$d('Rain', 2).') AS pioggia')->groupBy('data');
+            $pioggia = self::numero($this->db->table($giornaliere, 'g')->sum('pioggia'));
+        } elseif (in_array($idTipoLink, [2, 3], true)) {
+            $pioggia = self::numero($periodo()->sum($this->db->raw($d('Rain', 2))));
+        }
+
+        return new Riepilogo(
+            temperaturaMax: self::numero($r->TMax),
+            temperaturaMin: self::numero($r->TMin),
+            umiditaMax: self::numero($r->URMax),
+            umiditaMin: self::numero($r->URMin),
+            pressioneMax: self::numero($r->PMax),
+            pressioneMin: self::numero($r->PMin),
+            puntoRugiadaMax: self::numero($r->DPMax),
+            puntoRugiadaMin: self::numero($r->DPMin),
+            windChillMin: self::numero($r->WCMin),
+            rafficaMax: self::numero($r->WRMax),
+            intensitaPioggiaMax: self::numero($r->RRMax),
+            heatIndexMax: self::numero($r->HIMax),
+            pioggiaTotale: $pioggia === null ? null : round($pioggia, 1),
         );
     }
 

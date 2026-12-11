@@ -10,7 +10,7 @@ uses(DropediareteDiTest::class);
 
 beforeEach(function () {
     $this->preparaDropediarete();
-    $this->sorgente = new SorgenteDati(DB::connection('dropediarete'));
+    $this->sorgente = new SorgenteDati(DB::connection('dropediarete'), calcoloDiretto: false); // tabelle dei vecchi cron
 });
 
 /** Timestamp Unix di un'ora locale (Europe/Rome). */

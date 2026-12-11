@@ -10,7 +10,7 @@ uses(DropediareteDiTest::class);
 
 beforeEach(function () {
     $this->preparaDropediarete();
-    $this->sorgente = new SorgenteDati(DB::connection('dropediarete'));
+    $this->sorgente = new SorgenteDati(DB::connection('dropediarete'), calcoloDiretto: false); // tabelle dei vecchi cron
     $this->oggi = CarbonImmutable::parse('2026-12-10 12:00:00', 'Europe/Rome');
 });
 
