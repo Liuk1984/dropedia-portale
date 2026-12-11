@@ -45,6 +45,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->navigationGroups([
                 NavigationGroup::make('Rete'),
+                NavigationGroup::make('Allarmi'),
                 NavigationGroup::make('Sito'),
                 NavigationGroup::make('Amministrazione'),
             ])

@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Allarmi\Controllo;
+use App\Allarmi\Sms\InviaSms;
+use App\Allarmi\Sms\SmsSimulato;
+use App\Allarmi\Sms\SmsTools;
 use App\Dati\Esportazione;
 use App\Dati\Grafici;
 use App\Dati\SorgenteDati;
@@ -22,6 +26,15 @@ class DatiServiceProvider extends ServiceProvider
         $this->app->singleton(Grafici::class, fn () => new Grafici(
             DB::connection('dropediarete'),
             array_map('intval', (array) config('stazioni.giorni_grafici', [])),
+        ));
+        $this->app->bind(InviaSms::class, fn () => config('allarmi.sms.chiave') !== '' && config('allarmi.sms.segreto') !== ''
+            ? new SmsTools((string) config('allarmi.sms.chiave'), (string) config('allarmi.sms.segreto'), (string) config('allarmi.sms.mittente'))
+            : new SmsSimulato);
+        $this->app->bind(Controllo::class, fn ($app) => new Controllo(
+            $app->make(SorgenteDati::class),
+            $app->make(InviaSms::class),
+            (bool) config('allarmi.invio_reale'),
+            (string) config('allarmi.sms.prefisso', '+39'),
         ));
         $this->app->singleton(Esportazione::class, fn () => new Esportazione(DB::connection('dropediarete')));
         $this->app->singleton(ImmaginiWebcam::class, fn () => ImmaginiWebcam::predefinita());

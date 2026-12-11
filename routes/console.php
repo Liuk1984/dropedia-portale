@@ -6,3 +6,8 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('dropedia:controlla-disco')
     ->dailyAt((string) config('monitoraggio.ora', '07:00'))
     ->withoutOverlapping();
+
+// Allarmi dei clienti (config/allarmi.php): in prova finché DROPEDIA_ALLARMI_INVIO_REALE=false.
+Schedule::command('dropedia:controlla-allarmi')
+    ->cron('*/'.max(1, (int) config('allarmi.ogni_minuti', 3)).' * * * *')
+    ->withoutOverlapping(10);
