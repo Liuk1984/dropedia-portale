@@ -5,6 +5,8 @@ Nuovo portale Dropedia (Laravel 13, PHP 8.3, Pest 4, Larastan, Pint). Sostituisc
 
 Piano, decisioni e storia sono nella documentazione del vecchio progetto: `C:\Users\liuc8\OneDrive\Dropedia\Portale 2025\Documentazione\` (soprattutto `09-nuovo-portale.md`, `02-dati-e-tabelle.md`, `04-cron-e-allarmi.md`, `08-incidente-wordpress-2026.md`). La copia locale della produzione è in `D:\REPO\dropedia`.
 
+Remoto: repository GitHub **privato** `Liuk1984/dropedia-portale` (https://github.com/Liuk1984/dropedia-portale), ramo `main`. Il push lo fa l'utente dal PC (la sessione di Claude non ha accesso in scrittura); il server scarica con una deploy key di sola lettura e si aggiorna come da doc 10, passo 13. Prima di ogni push: nessun segreto nei file (il `.env` è ignorato).
+
 ## Comandi
 
 ```
