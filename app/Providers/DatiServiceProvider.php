@@ -41,11 +41,13 @@ class DatiServiceProvider extends ServiceProvider
         $this->app->singleton(Esportazione::class, fn () => new Esportazione(DB::connection('dropediarete')));
         $this->app->singleton(ImmaginiWebcam::class, fn () => ImmaginiWebcam::predefinita());
         $this->app->singleton(Indirizzi::class, fn () => Indirizzi::daConfigurazione());
+        $this->app->scoped(MenuComposer::class);
         $this->app->scoped(StazioniDismesse::class, fn () => new StazioniDismesse(DB::connection('dropediarete')));
     }
 
     public function boot(): void
     {
-        View::composer('layouts.dropedia', MenuComposer::class);
+        // La home mostra le stazioni anche nella colonna laterale: stesso calcolo, una volta per richiesta
+        View::composer(['layouts.dropedia', 'home'], MenuComposer::class);
     }
 }

@@ -43,3 +43,29 @@ it('non mostra le stazioni dismesse', function () {
     $this->get('/')->assertOk()->assertSee('In servizio')->assertDontSee('Vecchia dismessa');
     $this->get('/stazione/2')->assertOk()->assertSee('Vecchia dismessa');
 });
+
+it('ha la struttura della vecchia home: vetrina, colonna laterale e ricerca', function () {
+    CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-12-07 10:30:00', 'Europe/Rome'));
+    $db = DB::connection('dropediarete');
+    $db->table('StazioniDropedia')->insert([
+        ['Id' => 241842, 'Nome' => 'Bellusco', 'IdTipoLink' => 5, 'IdCitta' => 1, 'Lat' => 0, 'Lng' => 0, 'Alt' => 0, 'Link' => '', 'HasPage' => 1],
+        ['Id' => 5, 'Nome' => 'Erba', 'IdTipoLink' => 4, 'IdCitta' => 1, 'Lat' => 0, 'Lng' => 0, 'Alt' => 0, 'Link' => '', 'HasPage' => 1],
+    ]);
+    $db->table('dati_stazioni_wlink2')->insert([
+        'id_stazione' => 241842, 'data_inserimento' => '2026-12-07 10:00:00',
+        'timestamp' => CarbonImmutable::parse('2026-12-07 10:00:00', 'Europe/Rome')->getTimestamp(), 'temp' => 4.0, 'ur' => 80,
+    ]);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('class="vetrina"', false)
+        ->assertSee('Stato della rete')
+        ->assertSee('1</strong> stazioni in linea', false)
+        ->assertSee('Stazioni senza dati da più di 30 giorni (1)')
+        ->assertSee('Cerca una stazione');
+
+    $this->get('/?cerca=bellus')
+        ->assertOk()
+        ->assertSee('Stazioni che contengono «bellus»: 1.', false)
+        ->assertDontSee('Stazioni senza dati da più di 30 giorni');
+});

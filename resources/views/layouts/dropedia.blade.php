@@ -10,13 +10,20 @@
 </head>
 <body>
 <div class="contenitore">
-    <div class="barra-alta"></div>
+    <div class="barra-alta">
+        <a class="icona-posta" href="mailto:info@dropedia.it" title="Scrivi a Dropedia">
+            <img src="{{ asset('wp-content/uploads/2011/10/mail_icon.png') }}" alt="Email" width="28" height="28">
+        </a>
+        <form class="cerca-alto" action="{{ url('/') }}#stazioni" method="get" role="search">
+            <input type="search" name="cerca" placeholder="Cerca una stazione" aria-label="Cerca una stazione">
+        </form>
+    </div>
     <div class="testata-riga">
         <a class="testata" href="{{ url('/') }}"><span>Dropedia</span></a>
         @yield('ente')
     </div>
     <nav class="menu">
-        <a href="{{ url('/') }}" @class(['attiva' => request()->is('/')])>Monitoraggio meteo-climatico</a>
+        <a href="{{ url('/') }}" @class(['attiva' => request()->is('/')])>Home</a>
         @if ($menuStazioni !== [])
             <details class="tendina">
                 <summary>Stazioni meteo</summary>
@@ -40,11 +47,11 @@
         @yield('contenuto')
     </main>
     <footer>
-        <p><strong>Dropedia</strong> - Monitoraggio meteo-climatico</p>
-        <p>
-            Alessandro Ceppi · Giovanni Tesauro ·
-            <a href="mailto:info@dropedia.it">info@dropedia.it</a>
-        </p>
+        <div>
+            <p class="piede-titolo">Dropedia - monitoraggio meteo-climatico</p>
+            <p>© {{ date('Y') }} Alessandro Ceppi e Giovanni Tesauro · <a href="mailto:info@dropedia.it">info@dropedia.it</a></p>
+        </div>
+        <p class="piede-destra"><a href="#">Torna su</a></p>
     </footer>
 </div>
 @stack('script')

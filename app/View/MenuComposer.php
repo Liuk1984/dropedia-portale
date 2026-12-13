@@ -12,6 +12,9 @@ use Illuminate\View\View;
 /** Dati del menu comune a tutte le pagine: stazioni per zona e pagine di contenuto. */
 final class MenuComposer
 {
+    /** @var array{menuStazioni: array<string, list<object>>, menuPagine: mixed}|null calcolati una volta per richiesta (home e layout) */
+    private ?array $dati = null;
+
     public function __construct(
         private readonly Indirizzi $indirizzi,
         private readonly StazioniDismesse $dismesse,
@@ -46,6 +49,12 @@ final class MenuComposer
 
     public function compose(View $view): void
     {
+        $view->with($this->dati ??= $this->calcola());
+    }
+
+    /** @return array{menuStazioni: array<string, list<object>>, menuPagine: mixed} */
+    private function calcola(): array
+    {
         $menuStazioni = [];
         foreach ($this->zone() as $zona => $stazioni) {
             foreach ($stazioni as $cartella => $nome) {
@@ -61,9 +70,9 @@ final class MenuComposer
             }
         }
 
-        $view->with([
+        return [
             'menuStazioni' => $menuStazioni,
             'menuPagine' => Pagina::query()->pubblicate()->where('nel_menu', true)->orderBy('ordine_menu')->get(['slug', 'titolo']),
-        ]);
+        ];
     }
 }

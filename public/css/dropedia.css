@@ -107,12 +107,21 @@ table.dati td.numero { text-align: right; font-variant-numeric: tabular-nums; }
 .ferma { color: #a33; }
 
 footer {
-    margin: 0 14px;
-    padding: 12px 0 20px;
-    border-top: 1px solid #c4c4c4;
-    color: #555;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px 18px;
+    border-top: 3px solid #12436f;
+    color: #e8f1fa;
     font-size: 12px;
+    background: linear-gradient(var(--blu-barra-alto), var(--blu-barra-basso));
 }
+
+footer a { color: #fff; }
+
+footer .piede-titolo { font-size: 13px; font-weight: bold; }
+
+footer .piede-destra { align-self: flex-start; }
 
 @media (max-width: 700px) {
     .testata { height: 100px; background-size: auto 100px; }
@@ -323,3 +332,145 @@ nav.menu .tendina-zona {
 }
 
 footer p { margin: 2px 0; }
+
+/* ---- Barra alta: posta e ricerca, come la vecchia home WordPress ------------------------- */
+
+.barra-alta { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+
+.barra-alta .icona-posta img { display: block; opacity: .9; }
+
+.barra-alta .icona-posta:hover img { opacity: 1; }
+
+.cerca-alto input {
+    width: 170px;
+    padding: 3px 6px;
+    border: 1px solid #0f3a63;
+    border-radius: 2px;
+    font-size: 12px;
+}
+
+/* ---- Home: colonna principale e colonna laterale ---------------------------------------- */
+
+.home { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; align-items: start; }
+
+.home h2.sezione { margin-top: 18px; }
+
+.vetrina {
+    padding: 16px;
+    border-radius: 0 0 0 0;
+    background: linear-gradient(135deg, #0f2d4d, #2a7fc0 70%, #1b5e9e);
+    box-shadow: inset 0 -6px 12px rgba(0, 0, 0, .2);
+}
+
+.vetrina-scheda {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    padding: 14px;
+    background: #fff;
+    border-radius: 3px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+}
+
+.vetrina-scheda img { flex: none; border: 1px solid #ddd; }
+
+.vetrina h2 {
+    margin: 0 0 6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 26px;
+    font-weight: normal;
+    color: #1f78b4;
+}
+
+.vetrina p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; }
+
+.vetrina-pulsanti { display: flex; gap: 8px; margin-top: 12px !important; }
+
+.pulsante {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid #12436f;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    background: linear-gradient(var(--blu-menu-alto), var(--blu-menu-basso));
+}
+
+.pulsante:hover { filter: brightness(1.1); }
+
+.pulsante-chiaro { color: var(--blu-testo); border-color: #9bb8d3; background: linear-gradient(#fff, #e6eef6); }
+
+.riquadro-home { margin-top: 18px; border-radius: 0 14px 0 0; }
+
+.contenuto-pagina .titoletto {
+    margin: 0 0 4px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e2e2e2;
+    color: #1f78b4;
+    font-size: 15px;
+}
+
+table.dati .comune { display: block; color: #777; font-size: 11px; }
+
+.filtro { padding: 6px 10px; background: #fff8d6; border: 1px solid #ecd98a; font-size: 13px; }
+
+details.inattive { margin-top: 14px; }
+
+details.inattive summary {
+    padding: 6px 10px;
+    cursor: pointer;
+    color: #555;
+    font-size: 13px;
+    background: #d4d4d4;
+}
+
+details.inattive table.dati { opacity: .8; }
+
+.widget { margin-bottom: 16px; background: #fff; border-radius: 5px 5px 0 0; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+
+.widget h3 {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 5px 5px 0 0;
+    color: #fff;
+    font-size: 14px;
+    background: linear-gradient(var(--blu-menu-alto), var(--blu-menu-basso));
+}
+
+.widget-corpo { padding: 8px 12px 10px; font-size: 12px; }
+
+.widget-corpo p { margin: 4px 0; }
+
+.widget ul { margin: 0 0 6px; padding: 0; list-style: none; }
+
+.widget li { padding: 4px 0; border-bottom: 1px solid #ececec; }
+
+.widget li a { text-decoration: none; }
+
+.widget li a:hover { text-decoration: underline; }
+
+.widget-zona { margin: 8px 0 2px !important; color: #888; font-size: 10px; font-weight: bold; text-transform: uppercase; }
+
+.stato { font-size: 13px; }
+
+.pallino { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+
+.pallino.verde { background: #2e9d48; }
+
+.pallino.rosso { background: #c0392b; }
+
+.cerca { display: flex; gap: 4px; }
+
+.cerca input { flex: 1; min-width: 0; padding: 4px 6px; border: 1px solid #bbb; font-size: 12px; }
+
+.cerca button { padding: 4px 8px; border: 1px solid #12436f; color: #fff; font-size: 12px; background: var(--blu-menu-basso); cursor: pointer; }
+
+@media (max-width: 800px) {
+    .home { grid-template-columns: 1fr; }
+    .vetrina-scheda { flex-direction: column; text-align: center; }
+    .vetrina-pulsanti { justify-content: center; }
+    .cerca-alto input { width: 130px; }
+    footer { flex-direction: column; }
+}
