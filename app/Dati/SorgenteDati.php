@@ -4,6 +4,7 @@ namespace App\Dati;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Legge ultima osservazione e riepilogo del giorno di una stazione dal DB dropediarete,
@@ -33,6 +34,9 @@ final class SorgenteDati
         'RainRate' => [0, 300],
         'Rain' => [0, 500],
     ];
+
+    /** Righe più recenti (per inserimento) tra cui cercare l'ultima misura di qualità dell'aria. */
+    private const RIGHE_RECENTI_QUALITA_ARIA = 50;
 
     /**
      * @param  bool  $calcoloDiretto  stazioni classiche: true = ultimo dato e riepiloghi calcolati da DatiStazioniDrop
@@ -86,11 +90,33 @@ final class SorgenteDati
         );
     }
 
+    /**
+     * Id delle stazioni che hanno almeno una misura di qualità dell'aria. Calcolarlo legge tutta la tabella,
+     * quindi resta in cache un'ora: una stazione che comincia a misurare compare entro un'ora.
+     *
+     * @return list<int>
+     */
+    private function stazioniConQualitaAria(): array
+    {
+        return Cache::remember('dropedia.stazioni-qualita-aria', 3600, fn () => $this->db->table('dati_stazioni_qaria')
+            ->distinct()->pluck('id_stazione')->map(fn ($id) => (int) $id)->values()->all());
+    }
+
     /** Ultima misura di qualità dell'aria della stazione, se ne ha. */
     public function ultimaQualitaAria(int $idStazione): ?QualitaAria
     {
-        $r = $this->db->table('dati_stazioni_qaria')
+        // dati_stazioni_qaria (MyISAM, mezzo milione di righe in produzione) ha solo la chiave primaria:
+        // cercare per stazione e ordinare per timestamp la leggeva tutta a ogni pagina (1,5 s).
+        // Lo schema non si tocca: si esclude subito chi non ha misure, e per gli altri si guardano solo
+        // le ultime righe inserite della stazione (lettura all'indietro sulla chiave primaria).
+        if (! in_array($idStazione, $this->stazioniConQualitaAria(), true)) {
+            return null;
+        }
+        $ultime = $this->db->table('dati_stazioni_qaria')
             ->where('id_stazione', $idStazione)
+            ->orderByDesc('id')
+            ->limit(self::RIGHE_RECENTI_QUALITA_ARIA);
+        $r = $this->db->table($ultime, 'ultime')
             ->orderByDesc('timestamp')
             ->first();
         if ($r === null) {
