@@ -139,10 +139,7 @@ final class SorgenteDati
 
     private function ultimaClassica(int $idStazione): ?Osservazione
     {
-        $r = $this->db->table($this->calcoloDiretto ? 'DatiStazioniDrop' : 'DropediaLastRedData')
-            ->where('IdStazione', $idStazione)
-            ->orderByDesc('data')->orderByDesc('ora')
-            ->first();
+        $r = UltimaRigaClassica::trova($this->db, $this->calcoloDiretto ? 'DatiStazioniDrop' : 'DropediaLastRedData', $idStazione);
         if ($r === null) {
             return null;
         }

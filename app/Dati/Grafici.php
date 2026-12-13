@@ -119,10 +119,7 @@ final class Grafici
     /** @return array{da: ?CarbonImmutable, a: ?CarbonImmutable, grafici: list<array{id: string, titolo: string, unita: string, tipo: string, punti: list<array{0: int, 1: float}>}>} */
     private function classica(int $idStazione, int $idTipoLink, int $giorni): array
     {
-        $ultimo = $this->db->table('DatiStazioniDrop')
-            ->where('IdStazione', $idStazione)
-            ->orderByDesc('data')->orderByDesc('ora')
-            ->first(['data', 'ora']);
+        $ultimo = UltimaRigaClassica::trova($this->db, 'DatiStazioniDrop', $idStazione, ['data', 'ora']);
         if ($ultimo === null || $ultimo->data === null) {
             return ['da' => null, 'a' => null, 'grafici' => []];
         }
